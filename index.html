@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>教资面试 AI 模拟考场</title>
+<title>鏁欒祫闈㈣瘯 AI 妯℃嫙鑰冨満</title>
 <style>
   :root {
     --primary: #1e3a8a; --secondary: #3b82f6; --accent: #f59e0b;
@@ -15,7 +15,7 @@
   .container { max-width: 900px; margin: 0 auto; padding: 20px; }
   .hidden { display: none !important; }
 
-  /* 考官 */
+  /* 鑰冨畼 */
   .examiners-bar {
     display: flex; justify-content: center; align-items: flex-end; gap: 16px;
     margin-bottom: 24px; padding: 20px;
@@ -44,7 +44,7 @@
   .examiner.speaking .speaking-indicator { display: block; animation: blink 1s infinite; }
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
-  /* 步骤 */
+  /* 姝ラ */
   .steps { display: flex; justify-content: space-between; margin-bottom: 24px; position: relative; }
   .steps::before { content: ""; position: absolute; top: 20px; left: 10%; right: 10%; height: 4px; background: #e5e7eb; border-radius: 2px; z-index: 0; }
   .step { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; }
@@ -54,22 +54,22 @@
   .step-label { margin-top: 6px; font-size: 13px; color: #6b7280; font-weight: 500; }
   .step.active .step-label { color: var(--primary); font-weight: 700; }
 
-  /* 卡片 */
+  /* 鍗＄墖 */
   .card { background: var(--card); border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.04); }
   .card-title { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
 
-  /* 倒计时 */
+  /* 鍊掕鏃?*/
   .timer-wrap { text-align: center; margin-bottom: 16px; }
   .timer { display: inline-flex; align-items: center; gap: 8px; background: #fee2e2; color: var(--danger); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; border: 2px solid #fecaca; }
   .timer.warning { background: #fef3c7; color: #92400e; border-color: #fde68a; }
   .timer.danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; animation: shake 0.5s infinite; }
   @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
 
-  /* 题目 */
+  /* 棰樼洰 */
   .question-box { background: #eff6ff; border-left: 4px solid var(--secondary); padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 14px; font-size: 16px; line-height: 1.8; }
   .question-box .q-num { font-weight: 700; color: var(--primary); margin-right: 6px; }
 
-  /* 输入 */
+  /* 杈撳叆 */
   .input-area { width: 100%; min-height: 160px; border: 2px solid #e5e7eb; border-radius: 12px; padding: 14px; font-size: 15px; resize: vertical; transition: border-color 0.2s; font-family: inherit; }
   .input-area:focus { outline: none; border-color: var(--secondary); }
   .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
@@ -84,7 +84,7 @@
   .btn-danger { background: var(--danger); color: #fff; }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
 
-  /* 配置页 */
+  /* 閰嶇疆椤?*/
   .form-group { margin-bottom: 16px; }
   .form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: #374151; font-size: 14px; }
   .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 14px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 14px; transition: border-color 0.2s; }
@@ -92,7 +92,7 @@
   .form-group textarea { min-height: 120px; font-family: monospace; }
   .hint { font-size: 12px; color: #6b7280; margin-top: 4px; }
 
-  /* 上传区 */
+  /* 涓婁紶鍖?*/
   .upload-zone { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 28px; text-align: center; cursor: pointer; transition: all 0.2s; background: #f8fafc; position: relative; }
   .upload-zone:hover { border-color: var(--secondary); background: #eff6ff; }
   .upload-zone.dragover { border-color: var(--secondary); background: #eff6ff; transform: scale(1.01); }
@@ -102,13 +102,13 @@
   .file-chip .remove { cursor: pointer; opacity: 0.6; }
   .file-chip .remove:hover { opacity: 1; }
 
-  /* 润色 */
+  /* 娑﹁壊 */
   .polish-result { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; margin-top: 12px; display: none; }
   .polish-result.show { display: block; }
   .polish-result h4 { color: #166534; margin-bottom: 8px; font-size: 14px; }
   .polish-result .text { color: #14532d; line-height: 1.7; white-space: pre-wrap; }
 
-  /* 录音 */
+  /* 褰曢煶 */
   .recorder-box { display: none; align-items: center; gap: 12px; background: #fee2e2; padding: 10px 16px; border-radius: 10px; margin-top: 10px; }
   .recorder-box.active { display: flex; }
   .rec-time { font-weight: 700; color: var(--danger); font-variant-numeric: tabular-nums; }
@@ -117,7 +117,7 @@
   .voice-wave span:nth-child(1){height:8px;animation-delay:0s} .voice-wave span:nth-child(2){height:16px;animation-delay:0.1s} .voice-wave span:nth-child(3){height:12px;animation-delay:0.2s} .voice-wave span:nth-child(4){height:20px;animation-delay:0.3s} .voice-wave span:nth-child(5){height:10px;animation-delay:0.4s}
   @keyframes wave { 0%,100%{transform:scaleY(0.5)} 50%{transform:scaleY(1)} }
 
-  /* 评分 */
+  /* 璇勫垎 */
   .score-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
   .score-item { background: #f9fafb; border-radius: 12px; padding: 16px; text-align: center; border: 1px solid #e5e7eb; }
   .score-item .label { font-size: 13px; color: #6b7280; margin-bottom: 6px; }
@@ -132,7 +132,7 @@
   .tag { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; margin-right: 6px; margin-bottom: 6px; }
   .tag-green { background: #dcfce7; color: #166534; } .tag-yellow { background: #fef9c3; color: #854d0e; } .tag-red { background: #fee2e2; color: #991b1b; }
 
-  /* 响应式 */
+  /* 鍝嶅簲寮?*/
   @media (max-width: 640px) {
     .examiners-bar { gap: 8px; padding: 14px; }
     .examiner-avatar { width: 48px; height: 48px; font-size: 22px; }
@@ -148,159 +148,159 @@
 <body>
 
 <div class="container">
-  <h1 style="text-align:center; color:var(--primary); margin-bottom:6px;">🎓 教资面试 AI 模拟考场</h1>
-  <p style="text-align:center; color:#6b7280; font-size:14px; margin-bottom:20px;">结构化 · 试讲 · 答辩 · 评分 | AI 识别题库 · 语音转写 · 回答润色</p>
+  <h1 style="text-align:center; color:var(--primary); margin-bottom:6px;">馃帗 鏁欒祫闈㈣瘯 AI 妯℃嫙鑰冨満</h1>
+  <p style="text-align:center; color:#6b7280; font-size:14px; margin-bottom:20px;">缁撴瀯鍖?路 璇曡 路 绛旇京 路 璇勫垎 | AI 璇嗗埆棰樺簱 路 璇煶杞啓 路 鍥炵瓟娑﹁壊</p>
 
-  <!-- ==================== 配置页 ==================== -->
+  <!-- ==================== 閰嶇疆椤?==================== -->
   <div id="page-config">
     <div class="card">
-      <div class="card-title">⚙️ AI 接口配置（用于题库识别 / 答辩 / 润色 / 语音转写）</div>
+      <div class="card-title">鈿欙笍 AI 鎺ュ彛閰嶇疆锛堢敤浜庨搴撹瘑鍒?/ 绛旇京 / 娑﹁壊 / 璇煶杞啓锛?/div>
       <div class="form-group">
         <label>API Base URL</label>
         <input type="text" id="apiBase" placeholder="https://api.openai.com/v1" value="https://api.openai.com/v1">
-        <div class="hint">OpenAI / Kimi / DeepSeek 等兼容接口，仅需填写域名前缀（不含 /chat/completions）</div>
+        <div class="hint">OpenAI / Kimi / DeepSeek 绛夊吋瀹规帴鍙ｏ紝浠呴渶濉啓鍩熷悕鍓嶇紑锛堜笉鍚?/chat/completions锛?/div>
       </div>
       <div class="form-group">
         <label>API Key</label>
         <input type="password" id="apiKey" placeholder="sk-xxxxxxxxxxxxxxxx">
-        <div class="hint">Key 仅保存在本地浏览器，不会上传至任何第三方服务器</div>
+        <div class="hint">Key 浠呬繚瀛樺湪鏈湴娴忚鍣紝涓嶄細涓婁紶鑷充换浣曠涓夋柟鏈嶅姟鍣?/div>
       </div>
       <div class="form-group">
-        <label>文本模型</label>
+        <label>鏂囨湰妯″瀷</label>
         <input type="text" id="modelName" value="gpt-4o-mini" placeholder="gpt-4o-mini / kimi-latest / deepseek-chat">
-        <div class="hint">用于题目识别、答辩追问、回答润色、生成题库</div>
+        <div class="hint">鐢ㄤ簬棰樼洰璇嗗埆銆佺瓟杈╄拷闂€佸洖绛旀鼎鑹层€佺敓鎴愰搴?/div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">📁 题库管理（AI 识别 / 手动编辑 / AI 生成）</div>
+      <div class="card-title">馃搧 棰樺簱绠＄悊锛圓I 璇嗗埆 / 鎵嬪姩缂栬緫 / AI 鐢熸垚锛?/div>
 
-      <!-- 文件上传区 -->
+      <!-- 鏂囦欢涓婁紶鍖?-->
       <div class="form-group">
-        <label>上传文件或图片（支持 JSON / TXT / JPG / PNG）</label>
+        <label>涓婁紶鏂囦欢鎴栧浘鐗囷紙鏀寔 JSON / TXT / JPG / PNG锛?/label>
         <div class="upload-zone" id="dropZone" onclick="document.getElementById('bankFile').click()">
           <input type="file" id="bankFile" accept=".json,.txt,.jpg,.jpeg,.png" onchange="handleBankUpload(event)">
-          <div>📎 点击或拖拽上传文件到此处</div>
-          <div class="hint" style="margin-top:6px;">上传后点击"🤖 AI 识别题目"自动提取结构化/试讲题目</div>
+          <div>馃搸 鐐瑰嚮鎴栨嫋鎷戒笂浼犳枃浠跺埌姝ゅ</div>
+          <div class="hint" style="margin-top:6px;">涓婁紶鍚庣偣鍑?馃 AI 璇嗗埆棰樼洰"鑷姩鎻愬彇缁撴瀯鍖?璇曡棰樼洰</div>
         </div>
         <div id="fileChips" style="margin-top:8px;"></div>
       </div>
 
       <div class="btn-group">
-        <button class="btn btn-primary" id="btnAiParse" onclick="aiParseBank()" disabled>🤖 AI 识别题目</button>
-        <button class="btn btn-accent" onclick="aiGenerateBank()">🎲 AI 生成模拟题库</button>
-        <button class="btn btn-secondary" onclick="exportBank()">💾 导出题库</button>
+        <button class="btn btn-primary" id="btnAiParse" onclick="aiParseBank()" disabled>馃 AI 璇嗗埆棰樼洰</button>
+        <button class="btn btn-accent" onclick="aiGenerateBank()">馃幉 AI 鐢熸垚妯℃嫙棰樺簱</button>
+        <button class="btn btn-secondary" onclick="exportBank()">馃捑 瀵煎嚭棰樺簱</button>
       </div>
 
       <div class="form-group" style="margin-top:16px;">
-        <label>结构化题库（每题一行）</label>
-        <textarea id="structuredBank" placeholder="可手动输入，也可通过上方 AI 识别 / 生成自动填充..."></textarea>
+        <label>缁撴瀯鍖栭搴擄紙姣忛涓€琛岋級</label>
+        <textarea id="structuredBank" placeholder="鍙墜鍔ㄨ緭鍏ワ紝涔熷彲閫氳繃涓婃柟 AI 璇嗗埆 / 鐢熸垚鑷姩濉厖..."></textarea>
       </div>
       <div class="form-group">
-        <label>试讲题库（每题一行）</label>
-        <textarea id="trialBank" placeholder="可手动输入，也可通过上方 AI 识别 / 生成自动填充..."></textarea>
+        <label>璇曡棰樺簱锛堟瘡棰樹竴琛岋級</label>
+        <textarea id="trialBank" placeholder="鍙墜鍔ㄨ緭鍏ワ紝涔熷彲閫氳繃涓婃柟 AI 璇嗗埆 / 鐢熸垚鑷姩濉厖..."></textarea>
       </div>
     </div>
 
     <div style="text-align:center; margin-top:10px;">
-      <button class="btn btn-primary" style="padding:14px 36px; font-size:16px;" onclick="startInterview()">🚀 进入考场</button>
+      <button class="btn btn-primary" style="padding:14px 36px; font-size:16px;" onclick="startInterview()">馃殌 杩涘叆鑰冨満</button>
     </div>
   </div>
 
-  <!-- ==================== 面试页 ==================== -->
+  <!-- ==================== 闈㈣瘯椤?==================== -->
   <div id="page-interview" class="hidden">
     <div class="examiners-bar">
-      <div class="examiner" id="ex1"><div class="examiner-avatar">👨‍🏫</div><div class="speaking-indicator"></div><div class="examiner-label">副考官</div></div>
-      <div class="examiner" id="ex2"><div class="examiner-avatar">👩‍🏫</div><div class="speaking-indicator"></div><div class="examiner-label">副考官</div></div>
-      <div class="examiner main" id="ex3"><div class="examiner-avatar">🧑‍💼</div><div class="speaking-indicator"></div><div class="examiner-label">主考官</div></div>
-      <div class="examiner" id="ex4"><div class="examiner-avatar">👨‍💻</div><div class="speaking-indicator"></div><div class="examiner-label">副考官</div></div>
-      <div class="examiner" id="ex5"><div class="examiner-avatar">⏱️</div><div class="speaking-indicator"></div><div class="examiner-label">计时员</div></div>
+      <div class="examiner" id="ex1"><div class="examiner-avatar">馃懆鈥嶐煆?/div><div class="speaking-indicator"></div><div class="examiner-label">鍓€冨畼</div></div>
+      <div class="examiner" id="ex2"><div class="examiner-avatar">馃懇鈥嶐煆?/div><div class="speaking-indicator"></div><div class="examiner-label">鍓€冨畼</div></div>
+      <div class="examiner main" id="ex3"><div class="examiner-avatar">馃鈥嶐煉?/div><div class="speaking-indicator"></div><div class="examiner-label">涓昏€冨畼</div></div>
+      <div class="examiner" id="ex4"><div class="examiner-avatar">馃懆鈥嶐煉?/div><div class="speaking-indicator"></div><div class="examiner-label">鍓€冨畼</div></div>
+      <div class="examiner" id="ex5"><div class="examiner-avatar">鈴憋笍</div><div class="speaking-indicator"></div><div class="examiner-label">璁℃椂鍛?/div></div>
     </div>
 
     <div class="steps">
-      <div class="step active" id="step1"><div class="step-circle">1</div><div class="step-label">结构化</div></div>
-      <div class="step" id="step2"><div class="step-circle">2</div><div class="step-label">试讲</div></div>
-      <div class="step" id="step3"><div class="step-circle">3</div><div class="step-label">答辩</div></div>
-      <div class="step" id="step4"><div class="step-circle">4</div><div class="step-label">评分</div></div>
+      <div class="step active" id="step1"><div class="step-circle">1</div><div class="step-label">缁撴瀯鍖?/div></div>
+      <div class="step" id="step2"><div class="step-circle">2</div><div class="step-label">璇曡</div></div>
+      <div class="step" id="step3"><div class="step-circle">3</div><div class="step-label">绛旇京</div></div>
+      <div class="step" id="step4"><div class="step-circle">4</div><div class="step-label">璇勫垎</div></div>
     </div>
 
-    <div class="timer-wrap"><div class="timer" id="timer">⏱️ 00:00</div></div>
+    <div class="timer-wrap"><div class="timer" id="timer">鈴憋笍 00:00</div></div>
 
     <div class="card">
-      <div class="card-title" id="stageTitle">📋 结构化面试</div>
+      <div class="card-title" id="stageTitle">馃搵 缁撴瀯鍖栭潰璇?/div>
       <div id="questionArea">
-        <div class="question-box" id="qBox">正在抽题...</div>
+        <div class="question-box" id="qBox">姝ｅ湪鎶介...</div>
       </div>
 
-      <!-- 试讲设置 -->
+      <!-- 璇曡璁剧疆 -->
       <div id="trialSetup" class="hidden">
         <div class="form-group" style="margin-bottom:12px;">
-          <label>试讲课题（可手动输入或从题库抽取）</label>
-          <input type="text" id="trialTopicInput" placeholder="例如：函数的单调性">
+          <label>璇曡璇鹃锛堝彲鎵嬪姩杈撳叆鎴栦粠棰樺簱鎶藉彇锛?/label>
+          <input type="text" id="trialTopicInput" placeholder="渚嬪锛氬嚱鏁扮殑鍗曡皟鎬?>
         </div>
         <div class="form-group">
-          <label>上传教案 / 题本图片（可选，用于 AI 分析答辩）</label>
+          <label>涓婁紶鏁欐 / 棰樻湰鍥剧墖锛堝彲閫夛紝鐢ㄤ簬 AI 鍒嗘瀽绛旇京锛?/label>
           <div class="upload-zone" onclick="document.getElementById('lessonPlan').click()">
             <input type="file" id="lessonPlan" accept="image/*" onchange="handleImageUpload(event)">
-            <div>🖼️ 点击上传图片</div>
+            <div>馃柤锔?鐐瑰嚮涓婁紶鍥剧墖</div>
           </div>
           <img id="imgPreview" class="preview-img hidden" />
         </div>
-        <button class="btn btn-primary" onclick="confirmTrialTopic()">确认题目并开始试讲</button>
+        <button class="btn btn-primary" onclick="confirmTrialTopic()">纭棰樼洰骞跺紑濮嬭瘯璁?/button>
       </div>
 
-      <!-- 作答区 -->
+      <!-- 浣滅瓟鍖?-->
       <div id="answerSection">
-        <textarea class="input-area" id="answerInput" placeholder="请在此输入你的作答..."></textarea>
+        <textarea class="input-area" id="answerInput" placeholder="璇峰湪姝よ緭鍏ヤ綘鐨勪綔绛?.."></textarea>
 
         <div class="recorder-box" id="recorderBox">
           <span class="rec-time" id="recTime">00:00</span>
           <div class="voice-wave active"><span></span><span></span><span></span><span></span><span></span></div>
-          <span style="font-size:13px;color:#991b1b;font-weight:600;">正在录音...</span>
+          <span style="font-size:13px;color:#991b1b;font-weight:600;">姝ｅ湪褰曢煶...</span>
         </div>
 
         <div class="btn-group">
-          <button class="btn btn-secondary" id="btnVoice" onclick="toggleVoice()">🎤 开始答题</button>
-          <button class="btn btn-accent" onclick="polishAnswer()">✨ AI润色</button>
-          <button class="btn btn-primary" id="btnSubmit" onclick="submitStage()">提交作答</button>
+          <button class="btn btn-secondary" id="btnVoice" onclick="toggleVoice()">馃帳 寮€濮嬬瓟棰?/button>
+          <button class="btn btn-accent" onclick="polishAnswer()">鉁?AI娑﹁壊</button>
+          <button class="btn btn-primary" id="btnSubmit" onclick="submitStage()">鎻愪氦浣滅瓟</button>
         </div>
 
         <div class="polish-result" id="polishBox">
-          <h4>✨ 润色后的回答（仅供参考）</h4>
+          <h4>鉁?娑﹁壊鍚庣殑鍥炵瓟锛堜粎渚涘弬鑰冿級</h4>
           <div class="text" id="polishText"></div>
           <div class="btn-group" style="margin-top:10px;">
-            <button class="btn btn-secondary" onclick="applyPolish()">应用到作答框</button>
-            <button class="btn btn-danger" onclick="closePolish()">关闭</button>
+            <button class="btn btn-secondary" onclick="applyPolish()">搴旂敤鍒颁綔绛旀</button>
+            <button class="btn btn-danger" onclick="closePolish()">鍏抽棴</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 评分报告 ==================== -->
+  <!-- ==================== 璇勫垎鎶ュ憡 ==================== -->
   <div id="page-report" class="hidden">
     <div class="card">
-      <div class="card-title">📊 面试评分报告</div>
+      <div class="card-title">馃搳 闈㈣瘯璇勫垎鎶ュ憡</div>
       <div class="score-board">
-        <div class="score-item"><div class="label">结构化</div><div class="value" id="score1">--</div><div class="sub">/ 30分</div></div>
-        <div class="score-item"><div class="label">试讲</div><div class="value" id="score2">--</div><div class="sub">/ 50分</div></div>
-        <div class="score-item"><div class="label">答辩</div><div class="value" id="score3">--</div><div class="sub">/ 20分</div></div>
-        <div class="score-item"><div class="label">总分</div><div class="value" id="scoreTotal">--</div><div class="sub">/ 100分</div></div>
+        <div class="score-item"><div class="label">缁撴瀯鍖?/div><div class="value" id="score1">--</div><div class="sub">/ 30鍒?/div></div>
+        <div class="score-item"><div class="label">璇曡</div><div class="value" id="score2">--</div><div class="sub">/ 50鍒?/div></div>
+        <div class="score-item"><div class="label">绛旇京</div><div class="value" id="score3">--</div><div class="sub">/ 20鍒?/div></div>
+        <div class="score-item"><div class="label">鎬诲垎</div><div class="value" id="scoreTotal">--</div><div class="sub">/ 100鍒?/div></div>
       </div>
       <div id="passStatus" style="text-align:center; font-size:20px; font-weight:700; margin-bottom:20px;"></div>
-      <div class="report-section"><h3>📝 各环节得分明细</h3><div id="detailReport"></div></div>
-      <div class="report-section"><h3>👍 主要优点</h3><ul id="prosList"></ul></div>
-      <div class="report-section"><h3>🔧 改进建议</h3><ul id="consList"></ul></div>
-      <div class="report-section"><h3>🎯 下次练习重点</h3><div id="focusTags"></div></div>
+      <div class="report-section"><h3>馃摑 鍚勭幆鑺傚緱鍒嗘槑缁?/h3><div id="detailReport"></div></div>
+      <div class="report-section"><h3>馃憤 涓昏浼樼偣</h3><ul id="prosList"></ul></div>
+      <div class="report-section"><h3>馃敡 鏀硅繘寤鸿</h3><ul id="consList"></ul></div>
+      <div class="report-section"><h3>馃幆 涓嬫缁冧範閲嶇偣</h3><div id="focusTags"></div></div>
       <div style="text-align:center; margin-top:24px;">
-        <button class="btn btn-primary" onclick="restart()">🔄 重新开始</button>
+        <button class="btn btn-primary" onclick="restart()">馃攧 閲嶆柊寮€濮?/button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-/* ===================== 全局状态 ===================== */
+/* ===================== 鍏ㄥ眬鐘舵€?===================== */
 let state = {
   stage: 0,
   questions: { structured: [], trial: "", defense: [] },
@@ -312,7 +312,7 @@ let state = {
   uploadedFile: null
 };
 
-/* ===================== 工具函数 ===================== */
+/* ===================== 宸ュ叿鍑芥暟 ===================== */
 function getApiConfig() {
   const base = document.getElementById('apiBase').value.trim().replace(/\/$/, '');
   return {
@@ -324,7 +324,7 @@ function getApiConfig() {
 
 async function callChat(messages, maxTokens=600) {
   const cfg = getApiConfig();
-  if (!cfg.key) throw new Error('未配置 API Key');
+  if (!cfg.key) throw new Error('鏈厤缃?API Key');
   const res = await fetch(cfg.base + '/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
@@ -335,13 +335,13 @@ async function callChat(messages, maxTokens=600) {
   return data.choices[0].message.content;
 }
 
-/* ===================== 题库：AI 识别上传文件 ===================== */
+/* ===================== 棰樺簱锛欰I 璇嗗埆涓婁紶鏂囦欢 ===================== */
 function handleBankUpload(e) {
   const file = e.target.files[0];
   if (!file) return;
   state.uploadedFile = file;
   const chips = document.getElementById('fileChips');
-  chips.innerHTML = `<div class="file-chip">📄 ${file.name} <span class="remove" onclick="clearUpload()">✕</span></div>`;
+  chips.innerHTML = `<div class="file-chip">馃搫 ${file.name} <span class="remove" onclick="clearUpload()">鉁?/span></div>`;
   document.getElementById('btnAiParse').disabled = false;
 }
 
@@ -352,7 +352,7 @@ function clearUpload() {
   document.getElementById('bankFile').value = '';
 }
 
-// 拖拽支持
+// 鎷栨嫿鏀寔
 const dropZone = document.getElementById('dropZone');
 if (dropZone) {
   dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
@@ -371,10 +371,10 @@ async function aiParseBank() {
   const file = state.uploadedFile;
   if (!file) return;
   const cfg = getApiConfig();
-  if (!cfg.key) { alert('请先配置 API Key'); return; }
+  if (!cfg.key) { alert('璇峰厛閰嶇疆 API Key'); return; }
 
   const btn = document.getElementById('btnAiParse');
-  btn.disabled = true; btn.textContent = '识别中...';
+  btn.disabled = true; btn.textContent = '璇嗗埆涓?..';
 
   try {
     let content = '';
@@ -388,14 +388,14 @@ async function aiParseBank() {
         const data = JSON.parse(content);
         if (data.structured) document.getElementById('structuredBank').value = data.structured.join('\n');
         if (data.trial) document.getElementById('trialBank').value = data.trial.join('\n');
-        alert('JSON 题库已直接导入');
-        btn.disabled = false; btn.textContent = '🤖 AI 识别题目';
+        alert('JSON 棰樺簱宸茬洿鎺ュ鍏?);
+        btn.disabled = false; btn.textContent = '馃 AI 璇嗗埆棰樼洰';
         return;
       }
     }
 
     if (isImage) {
-      // 图片：转 base64 调用多模态模型
+      // 鍥剧墖锛氳浆 base64 璋冪敤澶氭ā鎬佹ā鍨?
       const base64 = await new Promise((resolve, reject) => {
         const r = new FileReader();
         r.onload = ev => resolve(ev.target.result.split(',')[1]);
@@ -403,7 +403,7 @@ async function aiParseBank() {
         r.readAsDataURL(file);
       });
       const mime = file.type;
-      const prompt = `请仔细识别这张图片中的教资面试题目内容。如果是结构化问答题目，归入 "structured"；如果是试讲课题（只有课题名称/知识点），归入 "trial"。请只返回 JSON 格式，不要任何解释：\n{"structured":["题1","题2"], "trial":["课题1","课题2"]}`;
+      const prompt = `璇蜂粩缁嗚瘑鍒繖寮犲浘鐗囦腑鐨勬暀璧勯潰璇曢鐩唴瀹广€傚鏋滄槸缁撴瀯鍖栭棶绛旈鐩紝褰掑叆 "structured"锛涘鏋滄槸璇曡璇鹃锛堝彧鏈夎棰樺悕绉?鐭ヨ瘑鐐癸級锛屽綊鍏?"trial"銆傝鍙繑鍥?JSON 鏍煎紡锛屼笉瑕佷换浣曡В閲婏細\n{"structured":["棰?","棰?"], "trial":["璇鹃1","璇鹃2"]}`;
 
       const res = await fetch(cfg.base + '/chat/completions', {
         method: 'POST',
@@ -411,7 +411,7 @@ async function aiParseBank() {
         body: JSON.stringify({
           model: cfg.model,
           messages: [
-            { role: 'system', content: '你是一个教资面试题库整理助手，只输出 JSON。' },
+            { role: 'system', content: '浣犳槸涓€涓暀璧勯潰璇曢搴撴暣鐞嗗姪鎵嬶紝鍙緭鍑?JSON銆? },
             { role: 'user', content: [
               { type: 'text', text: prompt },
               { type: 'image_url', image_url: { url: `data:${mime};base64,${base64}` } }
@@ -424,46 +424,46 @@ async function aiParseBank() {
       const data = await res.json();
       content = data.choices[0].message.content;
     } else {
-      // 纯文本：直接发给 AI 整理
+      // 绾枃鏈細鐩存帴鍙戠粰 AI 鏁寸悊
       const text = content;
-      const prompt = `请将以下教资面试题目内容整理成结构化题库和试讲题库。结构化题目放入 "structured" 数组，试讲课题放入 "trial" 数组。只返回 JSON：\n\n${text}`;
+      const prompt = `璇峰皢浠ヤ笅鏁欒祫闈㈣瘯棰樼洰鍐呭鏁寸悊鎴愮粨鏋勫寲棰樺簱鍜岃瘯璁查搴撱€傜粨鏋勫寲棰樼洰鏀惧叆 "structured" 鏁扮粍锛岃瘯璁茶棰樻斁鍏?"trial" 鏁扮粍銆傚彧杩斿洖 JSON锛歕n\n${text}`;
       content = await callChat([{role:'user', content: prompt}], 1200);
     }
 
-    // 解析 JSON
+    // 瑙ｆ瀽 JSON
     const jsonStr = content.replace(/```json?/g, '').replace(/```/g, '').trim();
     const data = JSON.parse(jsonStr);
     if (data.structured && data.structured.length) document.getElementById('structuredBank').value = data.structured.join('\n');
     if (data.trial && data.trial.length) document.getElementById('trialBank').value = data.trial.join('\n');
-    alert(`识别成功！提取结构化题 ${data.structured?.length||0} 道，试讲题 ${data.trial?.length||0} 道。`);
+    alert(`璇嗗埆鎴愬姛锛佹彁鍙栫粨鏋勫寲棰?${data.structured?.length||0} 閬擄紝璇曡棰?${data.trial?.length||0} 閬撱€俙);
   } catch (e) {
-    alert('识别失败：' + e.message + '\n你可以手动复制粘贴到文本框中。');
+    alert('璇嗗埆澶辫触锛? + e.message + '\n浣犲彲浠ユ墜鍔ㄥ鍒剁矘璐村埌鏂囨湰妗嗕腑銆?);
   } finally {
-    btn.disabled = false; btn.textContent = '🤖 AI 识别题目';
+    btn.disabled = false; btn.textContent = '馃 AI 璇嗗埆棰樼洰';
   }
 }
 
-/* ===================== 题库：AI 生成 ===================== */
+/* ===================== 棰樺簱锛欰I 鐢熸垚 ===================== */
 async function aiGenerateBank() {
   const cfg = getApiConfig();
-  if (!cfg.key) { alert('请先配置 API Key'); return; }
-  if (!confirm('将调用 AI 生成高中数学教资面试模拟题库，是否继续？')) return;
+  if (!cfg.key) { alert('璇峰厛閰嶇疆 API Key'); return; }
+  if (!confirm('灏嗚皟鐢?AI 鐢熸垚楂樹腑鏁板鏁欒祫闈㈣瘯妯℃嫙棰樺簱锛屾槸鍚︾户缁紵')) return;
 
   const btn = event.target;
-  btn.disabled = true; btn.textContent = '生成中...';
+  btn.disabled = true; btn.textContent = '鐢熸垚涓?..';
 
   try {
-    const prompt = `请生成高中数学教师资格证面试的模拟题库：\n1. 结构化面试题 12 道（涵盖教育教学、应急应变、人际沟通、综合分析、时政热点，每类至少2道）；\n2. 试讲课题 10 道（高中数学必修核心内容，如函数单调性、导数几何意义、等差数列、正弦定理、指数函数、对数函数、幂函数、三角函数诱导公式、平面向量数量积、直线与平面垂直判定等）。\n只返回 JSON 格式，不要其他内容：\n{"structured":["..."], "trial":["..."]}`;
+    const prompt = `璇风敓鎴愰珮涓暟瀛︽暀甯堣祫鏍艰瘉闈㈣瘯鐨勬ā鎷熼搴擄細\n1. 缁撴瀯鍖栭潰璇曢 12 閬擄紙娑电洊鏁欒偛鏁欏銆佸簲鎬ュ簲鍙樸€佷汉闄呮矡閫氥€佺患鍚堝垎鏋愩€佹椂鏀跨儹鐐癸紝姣忕被鑷冲皯2閬擄級锛沑n2. 璇曡璇鹃 10 閬擄紙楂樹腑鏁板蹇呬慨鏍稿績鍐呭锛屽鍑芥暟鍗曡皟鎬с€佸鏁板嚑浣曟剰涔夈€佺瓑宸暟鍒椼€佹寮﹀畾鐞嗐€佹寚鏁板嚱鏁般€佸鏁板嚱鏁般€佸箓鍑芥暟銆佷笁瑙掑嚱鏁拌瀵煎叕寮忋€佸钩闈㈠悜閲忔暟閲忕Н銆佺洿绾夸笌骞抽潰鍨傜洿鍒ゅ畾绛夛級銆俓n鍙繑鍥?JSON 鏍煎紡锛屼笉瑕佸叾浠栧唴瀹癸細\n{"structured":["..."], "trial":["..."]}`;
     const content = await callChat([{role:'user', content: prompt}], 1500);
     const jsonStr = content.replace(/```json?/g, '').replace(/```/g, '').trim();
     const data = JSON.parse(jsonStr);
     if (data.structured && data.structured.length) document.getElementById('structuredBank').value = data.structured.join('\n');
     if (data.trial && data.trial.length) document.getElementById('trialBank').value = data.trial.join('\n');
-    alert(`生成成功！结构化题 ${data.structured?.length||0} 道，试讲题 ${data.trial?.length||0} 道。`);
+    alert(`鐢熸垚鎴愬姛锛佺粨鏋勫寲棰?${data.structured?.length||0} 閬擄紝璇曡棰?${data.trial?.length||0} 閬撱€俙);
   } catch (e) {
-    alert('生成失败：' + e.message);
+    alert('鐢熸垚澶辫触锛? + e.message);
   } finally {
-    btn.disabled = false; btn.textContent = '🎲 AI 生成模拟题库';
+    btn.disabled = false; btn.textContent = '馃幉 AI 鐢熸垚妯℃嫙棰樺簱';
   }
 }
 
@@ -475,16 +475,16 @@ function exportBank() {
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = '教资面试题库.json'; a.click();
+  a.href = url; a.download = '鏁欒祫闈㈣瘯棰樺簱.json'; a.click();
   URL.revokeObjectURL(url);
 }
 
-/* ===================== 开始面试 ===================== */
+/* ===================== 寮€濮嬮潰璇?===================== */
 function startInterview() {
   const sBank = document.getElementById('structuredBank').value.split('\n').filter(Boolean);
   const tBank = document.getElementById('trialBank').value.split('\n').filter(Boolean);
-  if (sBank.length < 2) { alert('结构化题库至少需要 2 道题'); return; }
-  if (tBank.length < 1) { alert('试讲题库至少需要 1 道题'); return; }
+  if (sBank.length < 2) { alert('缁撴瀯鍖栭搴撹嚦灏戦渶瑕?2 閬撻'); return; }
+  if (tBank.length < 1) { alert('璇曡棰樺簱鑷冲皯闇€瑕?1 閬撻'); return; }
 
   const sIdx = getRandomIndices(sBank.length, 2);
   state.questions.structured = sIdx.map(i => sBank[i]);
@@ -504,10 +504,10 @@ function getRandomIndices(max, count) {
   return arr.slice(0, count);
 }
 
-/* ===================== 阶段控制 ===================== */
+/* ===================== 闃舵鎺у埗 ===================== */
 function enterStage(stage) {
   state.stage = stage;
-  const titles = ['📋 结构化面试', '📖 试讲环节', '❓ 答辩环节', '📊 评分报告'];
+  const titles = ['馃搵 缁撴瀯鍖栭潰璇?, '馃摉 璇曡鐜妭', '鉂?绛旇京鐜妭', '馃搳 璇勫垎鎶ュ憡'];
   document.getElementById('stageTitle').textContent = titles[stage];
 
   [1,2,3,4].forEach(i => {
@@ -532,20 +532,20 @@ function setupStructured() {
   state.timeLeft = 300;
   startTimer();
   document.getElementById('qBox').innerHTML = `
-    <div style="font-size:14px; color:#6b7280; margin-bottom:10px;">考生请听题（思考时间建议30秒，作答每题2-3分钟）：</div>
-    <div class="question-box"><span class="q-num">第一题：</span>${state.questions.structured[0]}</div>
-    <div class="question-box"><span class="q-num">第二题：</span>${state.questions.structured[1]}</div>
+    <div style="font-size:14px; color:#6b7280; margin-bottom:10px;">鑰冪敓璇峰惉棰橈紙鎬濊€冩椂闂村缓璁?0绉掞紝浣滅瓟姣忛2-3鍒嗛挓锛夛細</div>
+    <div class="question-box"><span class="q-num">绗竴棰橈細</span>${state.questions.structured[0]}</div>
+    <div class="question-box"><span class="q-num">绗簩棰橈細</span>${state.questions.structured[1]}</div>
   `;
   document.getElementById('answerSection').classList.remove('hidden');
   document.getElementById('trialSetup').classList.add('hidden');
   document.getElementById('answerInput').value = '';
-  document.getElementById('answerInput').placeholder = '请开始作答（可点击实时语音或录音转写）...';
+  document.getElementById('answerInput').placeholder = '璇峰紑濮嬩綔绛旓紙鍙偣鍑诲疄鏃惰闊虫垨褰曢煶杞啓锛?..';
 }
 
 function setupTrial() {
   state.timeLeft = 600;
   startTimer();
-  document.getElementById('qBox').innerHTML = '<div style="color:#6b7280">请从下方设置试讲题目，支持手动输入或上传教案图片。</div>';
+  document.getElementById('qBox').innerHTML = '<div style="color:#6b7280">璇蜂粠涓嬫柟璁剧疆璇曡棰樼洰锛屾敮鎸佹墜鍔ㄨ緭鍏ユ垨涓婁紶鏁欐鍥剧墖銆?/div>';
   document.getElementById('answerSection').classList.add('hidden');
   document.getElementById('trialSetup').classList.remove('hidden');
   document.getElementById('trialTopicInput').value = state.questions.trial;
@@ -553,17 +553,17 @@ function setupTrial() {
 
 function confirmTrialTopic() {
   const topic = document.getElementById('trialTopicInput').value.trim();
-  if (!topic) { alert('请输入试讲课题'); return; }
+  if (!topic) { alert('璇疯緭鍏ヨ瘯璁茶棰?); return; }
   state.questions.trial = topic;
   document.getElementById('trialSetup').classList.add('hidden');
   document.getElementById('answerSection').classList.remove('hidden');
   document.getElementById('qBox').innerHTML = `
-    <div style="font-size:14px; color:#6b7280; margin-bottom:10px;">试讲题目（10分钟）：</div>
-    <div class="question-box"><span class="q-num">课题：</span>${topic}</div>
-    <div style="margin-top:8px; font-size:14px; color:#374151;">要求：1. 教学目标明确；2. 教学过程完整；3. 体现师生互动；4. 配合适当板书讲解。</div>
+    <div style="font-size:14px; color:#6b7280; margin-bottom:10px;">璇曡棰樼洰锛?0鍒嗛挓锛夛細</div>
+    <div class="question-box"><span class="q-num">璇鹃锛?/span>${topic}</div>
+    <div style="margin-top:8px; font-size:14px; color:#374151;">瑕佹眰锛?. 鏁欏鐩爣鏄庣‘锛?. 鏁欏杩囩▼瀹屾暣锛?. 浣撶幇甯堢敓浜掑姩锛?. 閰嶅悎閫傚綋鏉夸功璁茶В銆?/div>
   `;
   document.getElementById('answerInput').value = '';
-  document.getElementById('answerInput').placeholder = '请输入你的试讲逐字稿或要点...';
+  document.getElementById('answerInput').placeholder = '璇疯緭鍏ヤ綘鐨勮瘯璁查€愬瓧绋挎垨瑕佺偣...';
 }
 
 function handleImageUpload(e) {
@@ -582,76 +582,76 @@ function handleImageUpload(e) {
 async function setupDefense() {
   const trialText = state.answers.trial;
   const topic = state.questions.trial;
-  document.getElementById('qBox').innerHTML = '<div style="color:#6b7280">正在生成答辩问题...</div>';
+  document.getElementById('qBox').innerHTML = '<div style="color:#6b7280">姝ｅ湪鐢熸垚绛旇京闂...</div>';
   document.getElementById('answerSection').classList.add('hidden');
 
-  let q1 = `你刚才试讲的是"${topic}"，请说明你的教学重点和难点分别是什么？`;
-  let q2 = `如果在课堂上学生对你讲的知识点提出质疑，你会如何处理？`;
+  let q1 = `浣犲垰鎵嶈瘯璁茬殑鏄?${topic}"锛岃璇存槑浣犵殑鏁欏閲嶇偣鍜岄毦鐐瑰垎鍒槸浠€涔堬紵`;
+  let q2 = `濡傛灉鍦ㄨ鍫備笂瀛︾敓瀵逛綘璁茬殑鐭ヨ瘑鐐规彁鍑鸿川鐤戯紝浣犱細濡備綍澶勭悊锛焋;
 
   const cfg = getApiConfig();
   if (cfg.key) {
     try {
-      const prompt = `你是一位资深教资面试考官。考生刚才试讲的课题是"${topic}"，试讲内容摘要：${trialText.slice(0,500)}。请基于这个课题和试讲内容，提出2个针对性的答辩问题（1个教学设计意图类，1个学科知识延伸类）。只输出问题，每题一行，不要编号和解释。`;
+      const prompt = `浣犳槸涓€浣嶈祫娣辨暀璧勯潰璇曡€冨畼銆傝€冪敓鍒氭墠璇曡鐨勮棰樻槸"${topic}"锛岃瘯璁插唴瀹规憳瑕侊細${trialText.slice(0,500)}銆傝鍩轰簬杩欎釜璇鹃鍜岃瘯璁插唴瀹癸紝鎻愬嚭2涓拡瀵规€х殑绛旇京闂锛?涓暀瀛﹁璁℃剰鍥剧被锛?涓绉戠煡璇嗗欢浼哥被锛夈€傚彧杈撳嚭闂锛屾瘡棰樹竴琛岋紝涓嶈缂栧彿鍜岃В閲娿€俙;
       const aiQs = await callChat([{role:'user', content: prompt}], 200);
-      const lines = aiQs.split('\n').filter(l => l.trim() && !l.startsWith('问题')).slice(0,2);
+      const lines = aiQs.split('\n').filter(l => l.trim() && !l.startsWith('闂')).slice(0,2);
       if (lines.length === 2) { q1 = lines[0]; q2 = lines[1]; }
-    } catch(e) { console.log('AI答辩生成失败', e); }
+    } catch(e) { console.log('AI绛旇京鐢熸垚澶辫触', e); }
   }
 
   state.questions.defense = [q1, q2];
   state.timeLeft = 300;
   startTimer();
   document.getElementById('qBox').innerHTML = `
-    <div style="font-size:14px; color:#6b7280; margin-bottom:10px;">考官提问：</div>
-    <div class="question-box"><span class="q-num">第一题：</span>${q1}</div>
-    <div class="question-box"><span class="q-num">第二题：</span>${q2}</div>
+    <div style="font-size:14px; color:#6b7280; margin-bottom:10px;">鑰冨畼鎻愰棶锛?/div>
+    <div class="question-box"><span class="q-num">绗竴棰橈細</span>${q1}</div>
+    <div class="question-box"><span class="q-num">绗簩棰橈細</span>${q2}</div>
   `;
   document.getElementById('answerSection').classList.remove('hidden');
   document.getElementById('answerInput').value = '';
-  document.getElementById('answerInput').placeholder = '请回答考官提问...';
+  document.getElementById('answerInput').placeholder = '璇峰洖绛旇€冨畼鎻愰棶...';
 }
 
-/* ===================== 倒计时 ===================== */
+/* ===================== 鍊掕鏃?===================== */
 function startTimer() {
   clearInterval(state.timer);
   updateTimerDisplay();
   state.timer = setInterval(() => {
     state.timeLeft--;
     updateTimerDisplay();
-    if (state.timeLeft <= 0) { clearInterval(state.timer); alert('时间到！请尽快提交。'); }
+    if (state.timeLeft <= 0) { clearInterval(state.timer); alert('鏃堕棿鍒帮紒璇峰敖蹇彁浜ゃ€?); }
   }, 1000);
 }
 function updateTimerDisplay() {
   const m = Math.floor(state.timeLeft/60).toString().padStart(2,'0');
   const s = (state.timeLeft%60).toString().padStart(2,'0');
   const el = document.getElementById('timer');
-  el.textContent = `⏱️ ${m}:${s}`;
+  el.textContent = `鈴憋笍 ${m}:${s}`;
   el.classList.remove('warning','danger');
   if (state.timeLeft <= 60) el.classList.add('danger');
   else if (state.timeLeft <= 180) el.classList.add('warning');
 }
 
-/* ===================== 提交 ===================== */
+/* ===================== 鎻愪氦 ===================== */
 function submitStage() {
   const text = document.getElementById('answerInput').value.trim();
-  if (!text) { alert('请输入作答内容'); return; }
+  if (!text) { alert('璇疯緭鍏ヤ綔绛斿唴瀹?); return; }
   if (state.stage === 0) { state.answers.structured = text; enterStage(1); }
   else if (state.stage === 1) { state.answers.trial = text; enterStage(2); }
   else if (state.stage === 2) { state.answers.defense = text; clearInterval(state.timer); enterStage(3); }
 }
 
-/* ===================== AI 润色 ===================== */
+/* ===================== AI 娑﹁壊 ===================== */
 async function polishAnswer() {
   const text = document.getElementById('answerInput').value.trim();
-  if (!text) { alert('请先输入作答内容'); return; }
+  if (!text) { alert('璇峰厛杈撳叆浣滅瓟鍐呭'); return; }
   const cfg = getApiConfig();
-  if (!cfg.key) { alert('请先在配置页填写 API Key'); return; }
+  if (!cfg.key) { alert('璇峰厛鍦ㄩ厤缃〉濉啓 API Key'); return; }
 
   const btn = event.target;
-  btn.disabled = true; btn.textContent = '润色中...';
+  btn.disabled = true; btn.textContent = '娑﹁壊涓?..';
 
-  const stageNames = ['结构化面试','试讲','答辩'];
-  const prompt = `你是一位资深教资面试培训专家。请对以下考生在${stageNames[state.stage]}环节的作答进行润色和优化：\n要求：1.保持考生原意；2.提升语言的专业性和流畅度；3.补充教育理论或教学术语；4.控制长度与原回答相近。\n\n考生原作答：\n${text}\n\n请直接输出润色后的文本，不要添加解释。`;
+  const stageNames = ['缁撴瀯鍖栭潰璇?,'璇曡','绛旇京'];
+  const prompt = `浣犳槸涓€浣嶈祫娣辨暀璧勯潰璇曞煿璁笓瀹躲€傝瀵逛互涓嬭€冪敓鍦?{stageNames[state.stage]}鐜妭鐨勪綔绛旇繘琛屾鼎鑹插拰浼樺寲锛歕n瑕佹眰锛?.淇濇寔鑰冪敓鍘熸剰锛?.鎻愬崌璇█鐨勪笓涓氭€у拰娴佺晠搴︼紱3.琛ュ厖鏁欒偛鐞嗚鎴栨暀瀛︽湳璇紱4.鎺у埗闀垮害涓庡師鍥炵瓟鐩歌繎銆俓n\n鑰冪敓鍘熶綔绛旓細\n${text}\n\n璇风洿鎺ヨ緭鍑烘鼎鑹插悗鐨勬枃鏈紝涓嶈娣诲姞瑙ｉ噴銆俙;
 
   try {
     const result = await callChat([{role:'user', content: prompt}], 800);
@@ -659,21 +659,21 @@ async function polishAnswer() {
     document.getElementById('polishText').textContent = result;
     document.getElementById('polishBox').classList.add('show');
   } catch(e) {
-    alert('润色失败：' + e.message);
+    alert('娑﹁壊澶辫触锛? + e.message);
   } finally {
-    btn.disabled = false; btn.textContent = '✨ AI润色';
+    btn.disabled = false; btn.textContent = '鉁?AI娑﹁壊';
   }
 }
 function applyPolish() { document.getElementById('answerInput').value = state.currentPolish; closePolish(); }
 function closePolish() { document.getElementById('polishBox').classList.remove('show'); }
 
-/* ===================== 语音：实时语音（Web Speech API） ===================== */
-// ========== 新增：Web Speech 实时语音识别 方案A ==========
+/* ===================== 璇煶锛氬疄鏃惰闊筹紙Web Speech API锛?===================== */
+// ========== 鏂板锛歐eb Speech 瀹炴椂璇煶璇嗗埆 鏂规A ==========
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let isListening = false;
 
-// 改名：开始答题 = 开启/关闭语音实时转写
+// 鏀瑰悕锛氬紑濮嬬瓟棰?= 寮€鍚?鍏抽棴璇煶瀹炴椂杞啓
 function toggleVoice() {
     if (!SpeechRecognition) {
         alert("当前浏览器不支持语音识别，请使用 Chrome / Edge 浏览器");
@@ -683,58 +683,68 @@ function toggleVoice() {
     const btn = document.getElementById("btnVoice");
     const inputArea = document.getElementById("answerInput");
 
-    // 正在监听 → 停止
     if (isListening) {
-        recognition.stop();
         isListening = false;
+        try { if (recognition) recognition.stop(); } catch (e) {}
         btn.innerHTML = "🎤 开始答题";
         btn.classList.remove("btn-danger");
         btn.classList.add("btn-secondary");
         return;
     }
 
-    // 初始化语音识别
+    const baseText = inputArea.value ? inputArea.value.replace(/\s*$/, "") + "\n" : "";
+    let finalText = "";
+
     recognition = new SpeechRecognition();
     recognition.lang = "zh-CN";
-    recognition.interimResults = true; // 开启中间实时结果
+    recognition.interimResults = true;
+    recognition.continuous = true;
+    recognition.maxAlternatives = 1;
 
-    // 识别结果回调
-    recognition.onresult = function(e) {
-        let text = "";
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-            text += e.results[i][0].transcript;
-        }
-        // 实时回填到答题框
-        inputArea.value = text;
+    recognition.onstart = function() {
+        isListening = true;
+        btn.innerHTML = "🎙 停止答题";
+        btn.classList.remove("btn-secondary");
+        btn.classList.add("btn-danger");
     };
 
-    // 结束自动重置状态
+    recognition.onresult = function(e) {
+        let interimText = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+            const transcript = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalText += transcript;
+            else interimText += transcript;
+        }
+        inputArea.value = baseText + finalText + interimText;
+        inputArea.scrollTop = inputArea.scrollHeight;
+    };
+
     recognition.onend = function() {
-        isListening = false;
+        if (isListening) {
+            try { recognition.start(); return; } catch (e) {}
+        }
         btn.innerHTML = "🎤 开始答题";
         btn.classList.remove("btn-danger");
         btn.classList.add("btn-secondary");
     };
 
-    // 出错提示
     recognition.onerror = function(err) {
-        alert("语音识别出错：" + err.message);
-        isListening = false;
-        btn.innerHTML = "🎤 开始答题";
+        const code = err.error || err.message || "未知错误";
+        if (code === "aborted") return;
+        if (code === "no-speech") return;
+        if (code === "audio-capture" || code === "not-allowed" || code === "service-not-allowed") {
+            isListening = false;
+        }
+        alert("语音识别出错：" + code);
     };
 
-    // 开始监听
     recognition.start();
-    isListening = true;
-    btn.innerHTML = "🛑 停止答题";
-    btn.classList.remove("btn-secondary");
-    btn.classList.add("btn-danger");
 }
 
-// 废弃函数直接空实现，防止页面报错
+// 搴熷純鍑芥暟鐩存帴绌哄疄鐜帮紝闃叉椤甸潰鎶ラ敊
 function toggleRecord(){}
 
-/* ===================== 评分报告 ===================== */
+/* ===================== 璇勫垎鎶ュ憡 ===================== */
 function showReport() {
   document.getElementById('page-interview').classList.add('hidden');
   document.getElementById('page-report').classList.remove('hidden');
@@ -746,21 +756,21 @@ function showReport() {
   let sScore = 18;
   if (sText.length > 100) sScore += 3;
   if (sText.length > 300) sScore += 3;
-  if (/首先|第一|第二|第三|总之|综上所述/.test(sText)) sScore += 3;
-  if (/学生|教学|教育|课堂|教师/.test(sText)) sScore += 3;
+  if (/棣栧厛|绗竴|绗簩|绗笁|鎬讳箣|缁间笂鎵€杩?.test(sText)) sScore += 3;
+  if (/瀛︾敓|鏁欏|鏁欒偛|璇惧爞|鏁欏笀/.test(sText)) sScore += 3;
   sScore = Math.min(30, sScore);
 
   let tScore = 32;
   if (tText.length > 200) tScore += 5;
   if (tText.length > 600) tScore += 5;
-  if (/导入|新授|巩固|小结|作业|板书/.test(tText)) tScore += 4;
-  if (/同学们|请大家|思考一下|小组讨论/.test(tText)) tScore += 4;
+  if (/瀵煎叆|鏂版巿|宸╁浐|灏忕粨|浣滀笟|鏉夸功/.test(tText)) tScore += 4;
+  if (/鍚屽浠瑋璇峰ぇ瀹秥鎬濊€冧竴涓媩灏忕粍璁ㄨ/.test(tText)) tScore += 4;
   tScore = Math.min(50, tScore);
 
   let dScore = 12;
   if (dText.length > 80) dScore += 3;
   if (dText.length > 200) dScore += 3;
-  if (/设计意图|教学目标|重难点|学情/.test(dText)) dScore += 2;
+  if (/璁捐鎰忓浘|鏁欏鐩爣|閲嶉毦鐐箌瀛︽儏/.test(dText)) dScore += 2;
   dScore = Math.min(20, dScore);
 
   state.scores = { structured: sScore, trial: tScore, defense: dScore };
@@ -772,46 +782,46 @@ function showReport() {
   document.getElementById('scoreTotal').textContent = total;
 
   const passEl = document.getElementById('passStatus');
-  passEl.innerHTML = total >= 70 ? '<span class="pass">✅ 预估通过（70分及格）</span>' : '<span class="fail">❌ 预估未通过，需加强练习</span>';
+  passEl.innerHTML = total >= 70 ? '<span class="pass">鉁?棰勪及閫氳繃锛?0鍒嗗強鏍硷級</span>' : '<span class="fail">鉂?棰勪及鏈€氳繃锛岄渶鍔犲己缁冧範</span>';
 
   document.getElementById('detailReport').innerHTML = `
     <div style="font-size:14px; line-height:2;">
-      <b>结构化（${sScore}/30）：</b>逻辑清晰 ${Math.min(10,Math.floor(sScore/3))}/10 · 教育理念 ${Math.min(10,Math.floor(sScore/3))}/10 · 语言表达 ${Math.min(10,Math.floor(sScore/3))}/10<br>
-      <b>试讲（${tScore}/50）：</b>教学目标 ${Math.min(10,Math.floor(tScore/5))}/10 · 教学过程 ${Math.min(20,Math.floor(tScore/2.5))}/20 · 教学基本功 ${Math.min(10,Math.floor(tScore/5))}/10 · 教学评价 ${Math.min(10,Math.floor(tScore/5))}/10<br>
-      <b>答辩（${dScore}/20）：</b>专业准确 ${Math.min(10,Math.floor(dScore/2))}/10 · 应变逻辑 ${Math.min(10,Math.floor(dScore/2))}/10
+      <b>缁撴瀯鍖栵紙${sScore}/30锛夛細</b>閫昏緫娓呮櫚 ${Math.min(10,Math.floor(sScore/3))}/10 路 鏁欒偛鐞嗗康 ${Math.min(10,Math.floor(sScore/3))}/10 路 璇█琛ㄨ揪 ${Math.min(10,Math.floor(sScore/3))}/10<br>
+      <b>璇曡锛?{tScore}/50锛夛細</b>鏁欏鐩爣 ${Math.min(10,Math.floor(tScore/5))}/10 路 鏁欏杩囩▼ ${Math.min(20,Math.floor(tScore/2.5))}/20 路 鏁欏鍩烘湰鍔?${Math.min(10,Math.floor(tScore/5))}/10 路 鏁欏璇勪环 ${Math.min(10,Math.floor(tScore/5))}/10<br>
+      <b>绛旇京锛?{dScore}/20锛夛細</b>涓撲笟鍑嗙‘ ${Math.min(10,Math.floor(dScore/2))}/10 路 搴斿彉閫昏緫 ${Math.min(10,Math.floor(dScore/2))}/10
     </div>`;
 
   const pros = [];
-  if (sText.length > 200) pros.push('结构化作答内容充实，能够围绕问题展开分析');
-  if (/首先|第一|第二|第三/.test(sText)) pros.push('结构化回答条理清晰，使用了分点论述');
-  if (tText.length > 400) pros.push('试讲内容较为完整，教学环节覆盖较好');
-  if (/导入/.test(tText)) pros.push('试讲包含导入环节，符合教学流程规范');
-  if (/同学们|请大家/.test(tText)) pros.push('试讲中注重师生互动，教态自然');
-  if (dText.length > 150) pros.push('答辩回答较为充分，能够自圆其说');
-  if (pros.length === 0) pros.push('能够完成全部面试环节，具备基本应试能力');
+  if (sText.length > 200) pros.push('缁撴瀯鍖栦綔绛斿唴瀹瑰厖瀹烇紝鑳藉鍥寸粫闂灞曞紑鍒嗘瀽');
+  if (/棣栧厛|绗竴|绗簩|绗笁/.test(sText)) pros.push('缁撴瀯鍖栧洖绛旀潯鐞嗘竻鏅帮紝浣跨敤浜嗗垎鐐硅杩?);
+  if (tText.length > 400) pros.push('璇曡鍐呭杈冧负瀹屾暣锛屾暀瀛︾幆鑺傝鐩栬緝濂?);
+  if (/瀵煎叆/.test(tText)) pros.push('璇曡鍖呭惈瀵煎叆鐜妭锛岀鍚堟暀瀛︽祦绋嬭鑼?);
+  if (/鍚屽浠瑋璇峰ぇ瀹?.test(tText)) pros.push('璇曡涓敞閲嶅笀鐢熶簰鍔紝鏁欐€佽嚜鐒?);
+  if (dText.length > 150) pros.push('绛旇京鍥炵瓟杈冧负鍏呭垎锛岃兘澶熻嚜鍦嗗叾璇?);
+  if (pros.length === 0) pros.push('鑳藉瀹屾垚鍏ㄩ儴闈㈣瘯鐜妭锛屽叿澶囧熀鏈簲璇曡兘鍔?);
   document.getElementById('prosList').innerHTML = pros.map(p => `<li>${p}</li>`).join('');
 
   const cons = [];
-  if (sText.length < 150) cons.push('结构化回答偏短，建议每题展开2-3分钟，增加具体措施');
-  if (!/首先|第一|第二|第三/.test(sText)) cons.push('结构化建议采用"首先-其次-最后"或"第一-第二-第三"的层次结构');
-  if (tText.length < 300) cons.push('试讲内容偏少，建议补充教学重难点、师生互动和板书设计');
-  if (!/小结|总结/.test(tText)) cons.push('试讲建议增加课堂小结环节，体现教学完整性');
-  if (!/作业|课后/.test(tText)) cons.push('试讲建议布置课后作业，巩固学习效果');
-  if (dText.length < 100) cons.push('答辩回答过于简短，建议结合教学设计和学科知识深入阐述');
-  if (cons.length === 0) cons.push('整体表现良好，建议在真实考场中注意时间分配和教态仪表');
+  if (sText.length < 150) cons.push('缁撴瀯鍖栧洖绛斿亸鐭紝寤鸿姣忛灞曞紑2-3鍒嗛挓锛屽鍔犲叿浣撴帾鏂?);
+  if (!/棣栧厛|绗竴|绗簩|绗笁/.test(sText)) cons.push('缁撴瀯鍖栧缓璁噰鐢?棣栧厛-鍏舵-鏈€鍚?鎴?绗竴-绗簩-绗笁"鐨勫眰娆＄粨鏋?);
+  if (tText.length < 300) cons.push('璇曡鍐呭鍋忓皯锛屽缓璁ˉ鍏呮暀瀛﹂噸闅剧偣銆佸笀鐢熶簰鍔ㄥ拰鏉夸功璁捐');
+  if (!/灏忕粨|鎬荤粨/.test(tText)) cons.push('璇曡寤鸿澧炲姞璇惧爞灏忕粨鐜妭锛屼綋鐜版暀瀛﹀畬鏁存€?);
+  if (!/浣滀笟|璇惧悗/.test(tText)) cons.push('璇曡寤鸿甯冪疆璇惧悗浣滀笟锛屽珐鍥哄涔犳晥鏋?);
+  if (dText.length < 100) cons.push('绛旇京鍥炵瓟杩囦簬绠€鐭紝寤鸿缁撳悎鏁欏璁捐鍜屽绉戠煡璇嗘繁鍏ラ槓杩?);
+  if (cons.length === 0) cons.push('鏁翠綋琛ㄧ幇鑹ソ锛屽缓璁湪鐪熷疄鑰冨満涓敞鎰忔椂闂村垎閰嶅拰鏁欐€佷华琛?);
   document.getElementById('consList').innerHTML = cons.map(c => `<li>${c}</li>`).join('');
 
   const tags = [];
-  if (sText.length < 200) tags.push('<span class="tag tag-red">结构化扩充</span>');
-  if (!/首先|第一/.test(sText)) tags.push('<span class="tag tag-yellow">结构化逻辑</span>');
-  if (tText.length < 400) tags.push('<span class="tag tag-red">试讲完整性</span>');
-  if (!/导入|小结|作业/.test(tText)) tags.push('<span class="tag tag-yellow">教学环节</span>');
-  if (dText.length < 150) tags.push('<span class="tag tag-red">答辩深度</span>');
-  tags.push('<span class="tag tag-green">时间管控</span>');
+  if (sText.length < 200) tags.push('<span class="tag tag-red">缁撴瀯鍖栨墿鍏?/span>');
+  if (!/棣栧厛|绗竴/.test(sText)) tags.push('<span class="tag tag-yellow">缁撴瀯鍖栭€昏緫</span>');
+  if (tText.length < 400) tags.push('<span class="tag tag-red">璇曡瀹屾暣鎬?/span>');
+  if (!/瀵煎叆|灏忕粨|浣滀笟/.test(tText)) tags.push('<span class="tag tag-yellow">鏁欏鐜妭</span>');
+  if (dText.length < 150) tags.push('<span class="tag tag-red">绛旇京娣卞害</span>');
+  tags.push('<span class="tag tag-green">鏃堕棿绠℃帶</span>');
   document.getElementById('focusTags').innerHTML = tags.join('');
 }
 
-/* ===================== 重新开始 ===================== */
+/* ===================== 閲嶆柊寮€濮?===================== */
 function restart() {
   clearInterval(state.timer);
   if (state.recognition) try { state.recognition.stop(); } catch(e){}
@@ -829,9 +839,9 @@ function restart() {
   document.getElementById('imgPreview').classList.add('hidden');
   document.getElementById('imgPreview').src = '';
   document.getElementById('polishBox').classList.remove('show');
-  document.getElementById('btnVoice').textContent = '🎤 开始答题';
+  document.getElementById('btnVoice').textContent = '馃帳 寮€濮嬬瓟棰?;
   document.getElementById('recorderBox').classList.remove('active');
-  document.getElementById('timer').textContent = '⏱️ 00:00';
+  document.getElementById('timer').textContent = '鈴憋笍 00:00';
   document.getElementById('timer').classList.remove('warning','danger');
   [1,2,3,4].forEach(i => { const el = document.getElementById('step'+i); el.classList.remove('active','done'); if (i===1) el.classList.add('active'); });
   window.scrollTo(0,0);
@@ -839,3 +849,4 @@ function restart() {
 </script>
 </body>
 </html>
+
