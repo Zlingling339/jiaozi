@@ -260,8 +260,7 @@
         </div>
 
         <div class="btn-group">
-          <button class="btn btn-secondary" id="btnVoice" onclick="toggleVoice()">🎤 实时语音</button>
-          <button class="btn btn-secondary" id="btnRecord" onclick="toggleRecord()">🔴 录音转写</button>
+          <button class="btn btn-secondary" id="btnVoice" onclick="toggleVoice()">🎤 开始答题</button>
           <button class="btn btn-accent" onclick="polishAnswer()">✨ AI润色</button>
           <button class="btn btn-primary" id="btnSubmit" onclick="submitStage()">提交作答</button>
         </div>
@@ -309,7 +308,6 @@ let state = {
   scores: { structured: 0, trial: 0, defense: 0 },
   timer: null, timeLeft: 0,
   voiceListening: false, recognition: null,
-  recording: false, mediaRecorder: null, audioChunks: [],
   lessonPlanImage: null, currentPolish: "",
   uploadedFile: null
 };
@@ -670,152 +668,71 @@ function applyPolish() { document.getElementById('answerInput').value = state.cu
 function closePolish() { document.getElementById('polishBox').classList.remove('show'); }
 
 /* ===================== 语音：实时语音（Web Speech API） ===================== */
+// ========== 新增：Web Speech 实时语音识别 方案A ==========
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isListening = false;
+
+// 改名：开始答题 = 开启/关闭语音实时转写
 function toggleVoice() {
-  const hasSpeech = 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
-  if (!hasSpeech) {
-    alert('当前浏览器不支持实时语音识别（Web Speech API），请使用 Chrome/Edge/ Safari，或尝试下方的「录音转写」功能。');
-    return;
-  }
-  if (state.voiceListening) { stopVoice(); } else { startVoice(); }
-}
-
-function startVoice() {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  state.recognition = new SpeechRecognition();
-  state.recognition.lang = 'zh-CN';
-  state.recognition.continuous = true;
-  state.recognition.interimResults = true;
-
-  state.recognition.onresult = e => {
-    let final = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+    if (!SpeechRecognition) {
+        alert("当前浏览器不支持语音识别，请使用 Chrome / Edge 浏览器");
+        return;
     }
-    if (final) {
-      const ta = document.getElementById('answerInput');
-      ta.value += (ta.value ? ' ' : '') + final;
+
+    const btn = document.getElementById("btnVoice");
+    const inputArea = document.getElementById("answerInput");
+
+    // 正在监听 → 停止
+    if (isListening) {
+        recognition.stop();
+        isListening = false;
+        btn.innerHTML = "🎤 开始答题";
+        btn.classList.remove("btn-danger");
+        btn.classList.add("btn-secondary");
+        return;
     }
-  };
-  state.recognition.onerror = e => { console.error(e); };
-  state.recognition.start();
-  state.voiceListening = true;
-  document.getElementById('btnVoice').textContent = '⏹️ 停止录音';
-}
-function stopVoice() {
-  if (state.recognition) try { state.recognition.stop(); } catch(e){}
-  state.voiceListening = false;
-  document.getElementById('btnVoice').textContent = '🎤 实时语音';
-}
 
-/* ===================== 语音：录音转写（MediaRecorder + Whisper API） ===================== */
-async function toggleRecord() {
-  if (state.recording) { stopRecord(); }
-  else { startRecord(); }
-}
+    // 初始化语音识别
+    recognition = new SpeechRecognition();
+    recognition.lang = "zh-CN";
+    recognition.interimResults = true; // 开启中间实时结果
 
-async function startRecord() {
-  if (!navigator.mediaDevices || !window.MediaRecorder) {
-    alert('当前浏览器不支持录音功能，请使用现代浏览器（Chrome/Edge/Firefox）。');
-    return;
-  }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
-    state.mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
-    state.audioChunks = [];
-
-    state.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) state.audioChunks.push(e.data); };
-    state.mediaRecorder.onstop = async () => {
-      const blob = new Blob(state.audioChunks, { type: mime });
-      await handleTranscription(blob);
-      stream.getTracks().forEach(t => t.stop());
+    // 识别结果回调
+    recognition.onresult = function(e) {
+        let text = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+            text += e.results[i][0].transcript;
+        }
+        // 实时回填到答题框
+        inputArea.value = text;
     };
 
-    state.mediaRecorder.start();
-    state.recording = true;
-    document.getElementById('btnRecord').textContent = '⏹️ 停止录音';
-    document.getElementById('recorderBox').classList.add('active');
-    startRecTimer();
-  } catch (e) {
-    alert('无法启动录音：' + e.message);
-  }
+    // 结束自动重置状态
+    recognition.onend = function() {
+        isListening = false;
+        btn.innerHTML = "🎤 开始答题";
+        btn.classList.remove("btn-danger");
+        btn.classList.add("btn-secondary");
+    };
+
+    // 出错提示
+    recognition.onerror = function(err) {
+        alert("语音识别出错：" + err.message);
+        isListening = false;
+        btn.innerHTML = "🎤 开始答题";
+    };
+
+    // 开始监听
+    recognition.start();
+    isListening = true;
+    btn.innerHTML = "🛑 停止答题";
+    btn.classList.remove("btn-secondary");
+    btn.classList.add("btn-danger");
 }
 
-function stopRecord() {
-  if (state.mediaRecorder && state.recording) {
-    state.mediaRecorder.stop();
-    state.recording = false;
-    document.getElementById('btnRecord').textContent = '🔴 录音转写';
-    document.getElementById('recorderBox').classList.remove('active');
-    stopRecTimer();
-  }
-}
-
-let recTimerInterval = null, recSeconds = 0;
-function startRecTimer() {
-  recSeconds = 0;
-  document.getElementById('recTime').textContent = '00:00';
-  recTimerInterval = setInterval(() => {
-    recSeconds++;
-    const m = Math.floor(recSeconds/60).toString().padStart(2,'0');
-    const s = (recSeconds%60).toString().padStart(2,'0');
-    document.getElementById('recTime').textContent = `${m}:${s}`;
-  }, 1000);
-}
-function stopRecTimer() { clearInterval(recTimerInterval); }
-
-async function handleTranscription(blob) {
-  const cfg = getApiConfig();
-  if (!cfg.key) {
-    // 无 API Key：提供下载
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `录音_${new Date().toLocaleTimeString().replace(/:/g,'-')}.webm`; a.click();
-    URL.revokeObjectURL(url);
-    alert('录音已保存，请下载后用第三方工具转写，或粘贴到作答框中。');
-    return;
-  }
-
-  // 尝试 Whisper API 转写
-  const btn = document.getElementById('btnRecord');
-  btn.disabled = true; btn.textContent = '🔄 转写中...';
-
-  try {
-    const formData = new FormData();
-    formData.append('file', blob, 'recording.webm');
-    formData.append('model', 'whisper-1');
-    formData.append('language', 'zh');
-
-    const res = await fetch(cfg.base + '/audio/transcriptions', {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + cfg.key },
-      body: formData
-    });
-
-    if (!res.ok) {
-      // 如果 API 不支持 Whisper，提供下载
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = `录音_${new Date().toLocaleTimeString().replace(/:/g,'-')}.webm`; a.click();
-      URL.revokeObjectURL(url);
-      throw new Error('当前 API 不支持语音转写（需兼容 Whisper），录音已下载，请自行转写。');
-    }
-
-    const data = await res.json();
-    const text = data.text || '';
-    if (text) {
-      const ta = document.getElementById('answerInput');
-      ta.value += (ta.value ? '\n' : '') + text;
-      alert('转写完成！文字已插入作答框。');
-    } else {
-      alert('转写结果为空，请检查录音质量。');
-    }
-  } catch (e) {
-    alert('转写失败：' + e.message);
-  } finally {
-    btn.disabled = false; btn.textContent = '🔴 录音转写';
-  }
-}
+// 废弃函数直接空实现，防止页面报错
+function toggleRecord(){}
 
 /* ===================== 评分报告 ===================== */
 function showReport() {
@@ -912,8 +829,7 @@ function restart() {
   document.getElementById('imgPreview').classList.add('hidden');
   document.getElementById('imgPreview').src = '';
   document.getElementById('polishBox').classList.remove('show');
-  document.getElementById('btnVoice').textContent = '🎤 实时语音';
-  document.getElementById('btnRecord').textContent = '🔴 录音转写';
+  document.getElementById('btnVoice').textContent = '🎤 开始答题';
   document.getElementById('recorderBox').classList.remove('active');
   document.getElementById('timer').textContent = '⏱️ 00:00';
   document.getElementById('timer').classList.remove('warning','danger');
