@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教资面试 AI 模拟考场（全科目）</title>
+<style>
+  :root {
+    --primary: #1e3a8a; --secondary: #3b82f6; --accent: #f59e0b;
+    --success: #10b981; --danger: #ef4444; --bg: #f3f4f6;
+    --card: #ffffff; --text: #1f2937;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+  .hidden { display: none !important; }
+
+  /* 考官 */
+  .examiners-bar {
+    display: flex; justify-content: center; align-items: flex-end; gap: 16px;
+    margin-bottom: 24px; padding: 20px;
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    border-radius: 16px; box-shadow: 0 10px 25px rgba(30,58,138,0.2);
+    position: relative; overflow: hidden;
+  }
+  .examiners-bar::before {
+    content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 20px 20px; opacity: 0.3;
+  }
+  .examiner { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; transition: transform 0.3s; }
+  .examiner:hover { transform: translateY(-5px); }
+  .examiner-avatar {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+    border: 3px solid rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center;
+    font-size: 28px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .examiner.main .examiner-avatar { width: 88px; height: 88px; font-size: 40px; border-color: #fbbf24; box-shadow: 0 0 20px rgba(251,191,36,0.4); animation: pulse-gold 2s infinite; }
+  @keyframes pulse-gold { 0%,100%{box-shadow:0 0 20px rgba(251,191,36,0.4)} 50%{box-shadow:0 0 35px rgba(251,191,36,0.7)} }
+  .examiner-label { margin-top: 6px; font-size: 12px; color: rgba(255,255,255,0.9); font-weight: 600; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+  .examiner.main .examiner-label { color: #fbbf24; font-size: 14px; }
+  .speaking-indicator { position: absolute; bottom: -4px; right: -4px; width: 18px; height: 18px; background: var(--success); border-radius: 50%; border: 2px solid white; display: none; }
+  .examiner.speaking .speaking-indicator { display: block; animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* 步骤 */
+  .steps { display: flex; justify-content: space-between; margin-bottom: 24px; position: relative; }
+  .steps::before { content: ""; position: absolute; top: 20px; left: 5%; right: 5%; height: 4px; background: #e5e7eb; border-radius: 2px; z-index: 0; }
+  .step { display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1; flex: 1; }
+  .step-circle { width: 40px; height: 40px; border-radius: 50%; background: #e5e7eb; color: #9ca3af; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s; }
+  .step.active .step-circle { background: var(--secondary); color: #fff; }
+  .step.done .step-circle { background: var(--success); color: #fff; }
+  .step-label { margin-top: 6px; font-size: 12px; color: #6b7280; font-weight: 500; text-align: center; }
+  .step.active .step-label { color: var(--primary); font-weight: 700; }
+
+  /* 卡片 */
+  .card { background: var(--card); border-radius: 16px; padding: 24px; margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.04); }
+  .card-title { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+  /* 倒计时 */
+  .timer-wrap { text-align: center; margin-bottom: 16px; }
+  .timer { display: inline-flex; align-items: center; gap: 8px; background: #fee2e2; color: var(--danger); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; border: 2px solid #fecaca; }
+  .timer.warning { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+  .timer.danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; animation: shake 0.5s infinite; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+
+  /* 题目 */
+  .question-box { background: #eff6ff; border-left: 4px solid var(--secondary); padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 14px; font-size: 16px; line-height: 1.8; }
+  .question-box .q-num { font-weight: 700; color: var(--primary); margin-right: 6px; }
+
+  /* 输入 */
+  .input-area { width: 100%; min-height: 160px; border: 2px solid #e5e7eb; border-radius: 12px; padding: 14px; font-size: 15px; resize: vertical; transition: border-color 0.2s; font-family: inherit; }
+  .input-area:focus { outline: none; border-color: var(--secondary); }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 10px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #1e40af; transform: translateY(-1px); }
+  .btn-secondary { background: #e0e7ff; color: var(--primary); }
+  .btn-secondary:hover { background: #c7d2fe; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-accent:hover { background: #d97706; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+  /* 配置页 */
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: #374151; font-size: 14px; }
+  .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 10px 14px; border: 2px solid #e5e7eb; border-radius: 10px; font-size: 14px; transition: border-color 0.2s; background: #fff; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: var(--secondary); }
+  .form-group textarea { min-height: 120px; font-family: monospace; }
+  .hint { font-size: 12px; color: #6b7280; margin-top: 4px; }
+
+  /* 上传区 */
+  .upload-zone { border: 2px dashed #cbd5e1; border-radius: 12px; padding: 28px; text-align: center; cursor: pointer; transition: all 0.2s; background: #f8fafc; position: relative; }
+  .upload-zone:hover { border-color: var(--secondary); background: #eff6ff; }
+  .upload-zone.dragover { border-color: var(--secondary); background: #eff6ff; transform: scale(1.01); }
+  .upload-zone input { display: none; }
+  .preview-img { max-width: 100%; max-height: 300px; border-radius: 8px; margin-top: 12px; }
+  .file-chip { display: inline-flex; align-items: center; gap: 6px; background: #e0e7ff; color: var(--primary); padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; margin: 4px 4px 0 0; }
+  .file-chip .remove { cursor: pointer; opacity: 0.6; }
+  .file-chip .remove:hover { opacity: 1; }
+
+  /* 备课笔记展示 */
+  .prep-notes-box {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px;
+    padding: 16px; margin-bottom: 14px; display: none;
+  }
+  .prep-notes-box.show { display: block; }
+  .prep-notes-box .title { font-weight: 700; color: #0369a1; margin-bottom: 8px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .prep-notes-box .content { color: #0c4a6e; font-size: 14px; line-height: 1.7; white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
+
+  /* 备课室图片预览 */
+  .prep-img-preview {
+    max-width: 100%; max-height: 400px; border-radius: 8px;
+    border: 2px solid #e5e7eb; margin-top: 12px;
+  }
+  .prep-img-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px; margin-top: 12px;
+  }
+  .prep-img-grid img {
+    width: 100%; height: 100px; object-fit: cover;
+    border-radius: 8px; border: 2px solid #e5e7eb;
+    cursor: pointer; transition: transform 0.2s;
+  }
+  .prep-img-grid img:hover { transform: scale(1.05); border-color: var(--secondary); }
+
+  /* 润色 */
+  .polish-result { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; margin-top: 12px; display: none; }
+  .polish-result.show { display: block; }
+  .polish-result h4 { color: #166534; margin-bottom: 8px; font-size: 14px; }
+  .polish-result .text { color: #14532d; line-height: 1.7; white-space: pre-wrap; }
+
+  /* 录音 */
+  .recorder-box { display: none; align-items: center; gap: 12px; background: #fee2e2; padding: 10px 16px; border-radius: 10px; margin-top: 10px; }
+  .recorder-box.active { display: flex; }
+  .rec-time { font-weight: 700; color: var(--danger); font-variant-numeric: tabular-nums; }
+  .voice-wave { display: flex; align-items: center; gap: 3px; height: 24px; }
+  .voice-wave span { display: block; width: 3px; background: var(--danger); border-radius: 2px; animation: wave 1s infinite ease-in-out; }
+  .voice-wave span:nth-child(1){height:8px;animation-delay:0s} .voice-wave span:nth-child(2){height:16px;animation-delay:0.1s} .voice-wave span:nth-child(3){height:12px;animation-delay:0.2s} .voice-wave span:nth-child(4){height:20px;animation-delay:0.3s} .voice-wave span:nth-child(5){height:10px;animation-delay:0.4s}
+  @keyframes wave { 0%,100%{transform:scaleY(0.5)} 50%{transform:scaleY(1)} }
+
+  /* 评分 */
+  .score-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .score-item { background: #f9fafb; border-radius: 12px; padding: 16px; text-align: center; border: 1px solid #e5e7eb; }
+  .score-item .label { font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+  .score-item .value { font-size: 28px; font-weight: 800; color: var(--primary); }
+  .score-item .sub { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+  .pass { color: var(--success) !important; }
+  .fail { color: var(--danger) !important; }
+  .report-section { margin-bottom: 20px; }
+  .report-section h3 { font-size: 16px; color: var(--primary); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .report-section ul { padding-left: 18px; }
+  .report-section li { margin-bottom: 6px; font-size: 14px; }
+  .tag { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; margin-right: 6px; margin-bottom: 6px; }
+  .tag-green { background: #dcfce7; color: #166534; } .tag-yellow { background: #fef9c3; color: #854d0e; } .tag-red { background: #fee2e2; color: #991b1b; }
+
+  /* AI评分加载 */
+  .ai-scoring-mask {
+    position: fixed; inset: 0; background: rgba(255,255,255,0.9); z-index: 100;
+    display: none; align-items: center; justify-content: center; flex-direction: column;
+  }
+  .ai-scoring-mask.active { display: flex; }
+  .ai-scoring-mask .spinner {
+    width: 48px; height: 48px; border: 4px solid #e5e7eb; border-top-color: var(--secondary);
+    border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ai-scoring-mask p { color: #374151; font-weight: 600; }
+
+  /* 响应式 */
+  @media (max-width: 640px) {
+    .examiners-bar { gap: 8px; padding: 14px; }
+    .examiner-avatar { width: 48px; height: 48px; font-size: 22px; }
+    .examiner.main .examiner-avatar { width: 64px; height: 64px; font-size: 32px; }
+    .container { padding: 12px; }
+    .card { padding: 16px; }
+    .btn-group { gap: 6px; }
+    .btn { padding: 8px 12px; font-size: 13px; }
+    .step-circle { width: 32px; height: 32px; font-size: 12px; }
+    .step-label { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AI评分加载遮罩 -->
+<div class="ai-scoring-mask" id="scoringMask">
+  <div class="spinner"></div>
+  <p>🤖 AI 考官正在评分中，请稍候...</p>
+</div>
+
+<div class="container">
+  <h1 style="text-align:center; color:var(--primary); margin-bottom:6px;">🎓 教资面试 AI 模拟考场</h1>
+  <p style="text-align:center; color:#6b7280; font-size:14px; margin-bottom:20px;">备课室 · 结构化 · 试讲 · 答辩 · AI 评分 | 全科目支持</p>
+
+  <!-- ==================== 配置页 ==================== -->
+  <div id="page-config">
+    <div class="card">
+      <div class="card-title">⚙️ 考试配置（AI 接口 + 面试科目）</div>
+      
+      <div class="form-group">
+        <label>面试科目 <span style="color:var(--danger)">*</span></label>
+        <select id="subjectSelect">
+          <option value="高中语文">高中语文</option>
+          <option value="高中数学" selected>高中数学</option>
+          <option value="高中英语">高中英语</option>
+          <option value="高中物理">高中物理</option>
+          <option value="高中化学">高中化学</option>
+          <option value="高中生物">高中生物</option>
+          <option value="高中政治">高中政治</option>
+          <option value="高中历史">高中历史</option>
+          <option value="高中地理">高中地理</option>
+          <option value="初中语文">初中语文</option>
+          <option value="初中数学">初中数学</option>
+          <option value="初中英语">初中英语</option>
+          <option value="初中物理">初中物理</option>
+          <option value="初中化学">初中化学</option>
+          <option value="初中生物">初中生物</option>
+          <option value="初中政治">初中政治</option>
+          <option value="初中历史">初中历史</option>
+          <option value="初中地理">初中地理</option>
+          <option value="小学语文">小学语文</option>
+          <option value="小学数学">小学数学</option>
+          <option value="小学英语">小学英语</option>
+          <option value="小学科学">小学科学</option>
+          <option value="音乐">音乐</option>
+          <option value="体育">体育</option>
+          <option value="美术">美术</option>
+          <option value="信息技术">信息技术</option>
+          <option value="心理健康教育">心理健康教育</option>
+          <option value="幼儿园">幼儿园</option>
+        </select>
+        <div class="hint">AI 生成题库、答辩追问、评分标准均会基于所选科目自动适配</div>
+      </div>
+
+      <div class="form-group">
+        <label>API Base URL</label>
+        <input type="text" id="apiBase" placeholder="https://api.openai.com/v1" value="https://api.openai.com/v1">
+        <div class="hint">OpenAI / Kimi / DeepSeek 等兼容接口，仅需填写域名前缀（不含 /chat/completions）</div>
+      </div>
+      <div class="form-group">
+        <label>API Key</label>
+        <input type="password" id="apiKey" placeholder="sk-xxxxxxxxxxxxxxxx">
+        <div class="hint">Key 仅保存在本地浏览器，不会上传至任何第三方服务器</div>
+      </div>
+      <div class="form-group">
+        <label>文本模型</label>
+        <input type="text" id="modelName" value="gpt-4o-mini" placeholder="gpt-4o-mini / kimi-latest / deepseek-chat">
+        <div class="hint">用于题目识别、答辩追问、回答润色、AI 评分、生成题库</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📁 题库管理（AI 识别 / 手动编辑 / AI 生成）</div>
+
+      <div class="form-group">
+        <label>上传文件或图片（支持 JSON / TXT / JPG / PNG）</label>
+        <div class="upload-zone" id="dropZone" onclick="document.getElementById('bankFile').click()">
+          <input type="file" id="bankFile" accept=".json,.txt,.jpg,.jpeg,.png" onchange="handleBankUpload(event)">
+          <div>📎 点击或拖拽上传文件到此处</div>
+          <div class="hint" style="margin-top:6px;">上传后点击"🤖 AI 识别题目"自动提取结构化/试讲题目</div>
+        </div>
+        <div id="fileChips" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btnAiParse" onclick="aiParseBank()" disabled>🤖 AI 识别题目</button>
+        <button class="btn btn-accent" onclick="aiGenerateBank()">🎲 AI 生成模拟题库</button>
+        <button class="btn btn-secondary" onclick="exportBank()">💾 导出题库</button>
+      </div>
+
+      <div class="form-group" style="margin-top:16px;">
+        <label>结构化题库（每题一行）</label>
+        <textarea id="structuredBank" placeholder="可手动输入，也可通过上方 AI 识别 / 生成自动填充..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>试讲题库（每题一行）</label>
+        <textarea id="trialBank" placeholder="可手动输入，也可通过上方 AI 识别 / 生成自动填充..."></textarea>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:10px;">
+      <button class="btn btn-primary" style="padding:14px 36px; font-size:16px;" onclick="startInterview()">🚀 进入考场</button>
+    </div>
+  </div>
+
+  <!-- ==================== 面试页 ==================== -->
+  <div id="page-interview" class="hidden">
+    <div class="examiners-bar">
+      <div class="examiner" id="ex1"><div class="examiner-avatar">👨‍🏫</div><div class="speaking-indicator"></div><div class="examiner-label">副考官</div></div>
+      <div class="examiner" id="ex2"><div class="examiner-avatar">👩‍🏫</div><div class="speaking-indicator"></div><div class="examiner-label">副考官</div></div>
+      <div class="examiner main" id="ex3"><div class="examiner-avatar">🧑‍💼</div><div class="speaking-indicator"></div><div class="examiner-label">主考官</div></div>
+      <div class="examiner" id="ex4"><div class="examiner-avatar">👨‍💻</div><div class="speaking-indicator"></div><div class="examiner-label">副考官</div></div>
+      <div class="examiner" id="ex5"><div class="examiner-avatar">⏱️</div><div class="speaking-indicator"></div><div class="examiner-label">计时员</div></div>
+    </div>
+
+    <div class="steps">
+      <div class="step active" id="step1"><div class="step-circle">1</div><div class="step-label">备课室</div></div>
+      <div class="step" id="step2"><div class="step-circle">2</div><div class="step-label">结构化</div></div>
+      <div class="step" id="step3"><div class="step-circle">3</div><div class="step-label">试讲</div></div>
+      <div class="step" id="step4"><div class="step-circle">4</div><div class="step-label">答辩</div></div>
+      <div class="step" id="step5"><div class="step-circle">5</div><div class="step-label">评分</div></div>
+    </div>
+
+    <div class="timer-wrap"><div class="timer" id="timer">⏱️ 00:00</div></div>
+
+    <div class="card">
+      <div class="card-title" id="stageTitle">📝 备课室</div>
+      
+      <!-- 备课笔记回顾（试讲阶段显示） -->
+      <div class="prep-notes-box" id="prepNotesBox">
+        <div class="title">📝 备课笔记（备考时撰写）</div>
+        <div class="content" id="prepNotesContent"></div>
+      </div>
+
+      <div id="questionArea">
+        <div class="question-box" id="qBox">正在抽题...</div>
+      </div>
+
+      <!-- 作答区 -->
+      <div id="answerSection">
+        <textarea class="input-area" id="answerInput" placeholder="请在此输入你的作答..."></textarea>
+
+        <div class="recorder-box" id="recorderBox">
+          <span class="rec-time" id="recTime">00:00</span>
+          <div class="voice-wave active"><span></span><span></span><span></span><span></span><span></span></div>
+          <span style="font-size:13px;color:#991b1b;font-weight:600;">正在录音...</span>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-secondary" id="btnVoice" onclick="toggleVoice()">🎤 实时语音</button>
+          <button class="btn btn-secondary" id="btnRecord" onclick="toggleRecord()">🔴 录音转写</button>
+          <button class="btn btn-accent" onclick="polishAnswer()">✨ AI润色</button>
+          <button class="btn btn-primary" id="btnSubmit" onclick="submitStage()">提交作答</button>
+        </div>
+
+        <div class="polish-result" id="polishBox">
+          <h4>✨ 润色后的回答（仅供参考）</h4>
+          <div class="text" id="polishText"></div>
+          <div class="btn-group" style="margin-top:10px;">
+            <button class="btn btn-secondary" onclick="applyPolish()">应用到作答框</button>
+            <button class="btn btn-danger" onclick="closePolish()">关闭</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 评分报告 ==================== -->
+  <div id="page-report" class="hidden">
+    <div class="card">
+      <div class="card-title">📊 AI 面试评分报告</div>
+      <div class="score-board">
+        <div class="score-item"><div class="label">结构化</div><div class="value" id="score1">--</div><div class="sub">/ 30分</div></div>
+        <div class="score-item"><div class="label">试讲</div><div class="value" id="score2">--</div><div class="sub">/ 50分</div></div>
+        <div class="score-item"><div class="label">答辩</div><div class="value" id="score3">--</div><div class="sub">/ 20分</div></div>
+        <div class="score-item"><div class="label">总分</div><div class="value" id="scoreTotal">--</div><div class="sub">/ 100分</div></div>
+      </div>
+      <div id="passStatus" style="text-align:center; font-size:20px; font-weight:700; margin-bottom:20px;"></div>
+      <div class="report-section"><h3>📝 各环节 AI 评分明细</h3><div id="detailReport"></div></div>
+      <div class="report-section"><h3>👍 主要优点</h3><ul id="prosList"></ul></div>
+      <div class="report-section"><h3>🔧 改进建议</h3><ul id="consList"></ul></div>
+      <div class="report-section"><h3>🎯 下次练习重点</h3><div id="focusTags"></div></div>
+      <div style="text-align:center; margin-top:24px;">
+        <button class="btn btn-primary" onclick="restart()">🔄 重新开始</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== 全局状态 ===================== */
+let state = {
+  subject: '高中数学',
+  stage: 0,
+  questions: { structured: [], trial: "", defense: [] },
+  answers: { prep: "", structured: "", trial: "", defense: "" },
+  scores: { structured: 0, trial: 0, defense: 0 },
+  evaluations: { structured: null, trial: null, defense: null },
+  timer: null, timeLeft: 0,
+  voiceListening: false, recognition: null,
+  recording: false, mediaRecorder: null, audioChunks: [],
+  lessonPlanImage: null, currentPolish: "",
+  uploadedFile: null,
+  structuredBank: [], // 保存结构化题库，供进入环节时现场抽取
+  prepImages: [] // 备课室上传的图片数组
+};
+
+/* ===================== 工具函数 ===================== */
+function getApiConfig() {
+  const base = document.getElementById('apiBase').value.trim().replace(/\/$/, '');
+  return {
+    base: base || 'https://api.openai.com/v1',
+    key: document.getElementById('apiKey').value.trim(),
+    model: document.getElementById('modelName').value.trim() || 'gpt-4o-mini'
+  };
+}
+
+function getSubject() {
+  return document.getElementById('subjectSelect').value;
+}
+
+async function callChat(messages, maxTokens=600) {
+  const cfg = getApiConfig();
+  if (!cfg.key) throw new Error('未配置 API Key');
+  const res = await fetch(cfg.base + '/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+    body: JSON.stringify({ model: cfg.model, messages, temperature: 0.7, max_tokens: maxTokens })
+  });
+  if (!res.ok) { const t = await res.text(); throw new Error(t); }
+  const data = await res.json();
+  return data.choices[0].message.content;
+}
+
+/* ===================== 题库：AI 识别上传文件 ===================== */
+function handleBankUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  state.uploadedFile = file;
+  const chips = document.getElementById('fileChips');
+  chips.innerHTML = `<div class="file-chip">📄 ${file.name} <span class="remove" onclick="clearUpload()">✕</span></div>`;
+  document.getElementById('btnAiParse').disabled = false;
+}
+
+function clearUpload() {
+  state.uploadedFile = null;
+  document.getElementById('fileChips').innerHTML = '';
+  document.getElementById('btnAiParse').disabled = true;
+  document.getElementById('bankFile').value = '';
+}
+
+const dropZone = document.getElementById('dropZone');
+if (dropZone) {
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('dragover');
+    const files = e.dataTransfer.files;
+    if (files.length) {
+      const ev = { target: { files: files } };
+      handleBankUpload(ev);
+    }
+  });
+}
+
+async function aiParseBank() {
+  const file = state.uploadedFile;
+  if (!file) return;
+  const cfg = getApiConfig();
+  if (!cfg.key) { alert('请先配置 API Key'); return; }
+
+  const btn = document.getElementById('btnAiParse');
+  btn.disabled = true; btn.textContent = '识别中...';
+
+  try {
+    let content = '';
+    const isImage = file.type.startsWith('image/');
+    const isJson = file.name.endsWith('.json');
+    const isText = file.type.startsWith('text/') || file.name.endsWith('.txt');
+
+    if (isJson || isText) {
+      content = await file.text();
+      if (isJson) {
+        const data = JSON.parse(content);
+        if (data.structured) document.getElementById('structuredBank').value = data.structured.join('\n');
+        if (data.trial) document.getElementById('trialBank').value = data.trial.join('\n');
+        alert('JSON 题库已直接导入');
+        btn.disabled = false; btn.textContent = '🤖 AI 识别题目';
+        return;
+      }
+    }
+
+    if (isImage) {
+      const base64 = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = ev => resolve(ev.target.result.split(',')[1]);
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+      const mime = file.type;
+      const prompt = `请仔细识别这张图片中的教资面试题目内容。如果是结构化问答题目，归入 "structured"；如果是试讲课题（只有课题名称/知识点），归入 "trial"。请只返回 JSON 格式，不要任何解释：\n{"structured":["题1","题2"], "trial":["课题1","课题2"]}`;
+
+      const res = await fetch(cfg.base + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+        body: JSON.stringify({
+          model: cfg.model,
+          messages: [
+            { role: 'system', content: '你是一个教资面试题库整理助手，只输出 JSON。' },
+            { role: 'user', content: [
+              { type: 'text', text: prompt },
+              { type: 'image_url', image_url: { url: `data:${mime};base64,${base64}` } }
+            ]}
+          ],
+          temperature: 0.3, max_tokens: 1200
+        })
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      content = data.choices[0].message.content;
+    } else {
+      const text = content;
+      const prompt = `请将以下教资面试题目内容整理成结构化题库和试讲题库。结构化题目放入 "structured" 数组，试讲课题放入 "trial" 数组。只返回 JSON：\n\n${text}`;
+      content = await callChat([{role:'user', content: prompt}], 1200);
+    }
+
+    const jsonStr = content.replace(/```json?/g, '').replace(/```/g, '').trim();
+    const data = JSON.parse(jsonStr);
+    if (data.structured && data.structured.length) document.getElementById('structuredBank').value = data.structured.join('\n');
+    if (data.trial && data.trial.length) document.getElementById('trialBank').value = data.trial.join('\n');
+    alert(`识别成功！提取结构化题 ${data.structured?.length||0} 道，试讲题 ${data.trial?.length||0} 道。`);
+  } catch (e) {
+    alert('识别失败：' + e.message + '\n你可以手动复制粘贴到文本框中。');
+  } finally {
+    btn.disabled = false; btn.textContent = '🤖 AI 识别题目';
+  }
+}
+
+/* ===================== 题库：AI 生成（按科目） ===================== */
+async function aiGenerateBank() {
+  const cfg = getApiConfig();
+  if (!cfg.key) { alert('请先配置 API Key'); return; }
+  
+  const subject = getSubject();
+  if (!confirm(`将调用 AI 生成【${subject}】教资面试模拟题库，是否继续？`)) return;
+
+  const btn = event.target;
+  btn.disabled = true; btn.textContent = '生成中...';
+
+  try {
+    const prompt = `请生成${subject}教师资格证面试的模拟题库：
+1. 结构化面试题 12 道（涵盖教育教学、应急应变、人际沟通、综合分析、时政热点，每类至少2道，要符合${subject}教师岗位特点）；
+2. 试讲课题 10 道（${subject}学科核心内容，课题名称简洁，只写课题名，不写详细要求）。
+只返回 JSON 格式，不要其他内容：
+{"structured":["..."], "trial":["..."]}`;
+    const content = await callChat([{role:'user', content: prompt}], 1500);
+    const jsonStr = content.replace(/```json?/g, '').replace(/```/g, '').trim();
+    const data = JSON.parse(jsonStr);
+    if (data.structured && data.structured.length) document.getElementById('structuredBank').value = data.structured.join('\n');
+    if (data.trial && data.trial.length) document.getElementById('trialBank').value = data.trial.join('\n');
+    alert(`生成成功！${subject}结构化题 ${data.structured?.length||0} 道，试讲题 ${data.trial?.length||0} 道。`);
+  } catch (e) {
+    alert('生成失败：' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🎲 AI 生成模拟题库';
+  }
+}
+
+function exportBank() {
+  const data = {
+    subject: getSubject(),
+    structured: document.getElementById('structuredBank').value.split('\n').filter(Boolean),
+    trial: document.getElementById('trialBank').value.split('\n').filter(Boolean)
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `${getSubject()}_教资面试题库.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ===================== 开始面试 ===================== */
+function startInterview() {
+  const sBank = document.getElementById('structuredBank').value.split('\n').filter(Boolean);
+  const tBank = document.getElementById('trialBank').value.split('\n').filter(Boolean);
+  if (sBank.length < 2) { alert('结构化题库至少需要 2 道题'); return; }
+  if (tBank.length < 1) { alert('试讲题库至少需要 1 道题'); return; }
+
+  state.subject = getSubject();
+  // 只抽取试讲题目；结构化题目在进入结构化环节时现场抽取
+  state.questions.trial = tBank[Math.floor(Math.random() * tBank.length)];
+  // 保存结构化题库到状态，供后续环节现场抽题
+  state.structuredBank = sBank;
+
+  document.getElementById('page-config').classList.add('hidden');
+  document.getElementById('page-interview').classList.remove('hidden');
+  enterStage(0);
+}
+
+function getRandomIndices(max, count) {
+  const arr = Array.from({length: max}, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr.slice(0, count);
+}
+
+/* ===================== 阶段控制 ===================== */
+function enterStage(stage) {
+  state.stage = stage;
+  const titles = ['📝 备课室', '📋 结构化面试', '📖 试讲环节', '❓ 答辩环节', '📊 AI 评分报告'];
+  document.getElementById('stageTitle').textContent = titles[stage];
+
+  [1,2,3,4,5].forEach(i => {
+    const el = document.getElementById('step'+i);
+    el.classList.remove('active','done');
+    if (i <= stage) el.classList.add('done');
+    if (i === stage+1) el.classList.add('active');
+  });
+
+  document.querySelectorAll('.examiner').forEach((el, idx) => {
+    el.classList.remove('speaking');
+    if (idx === 2) el.classList.add('speaking');
+  });
+
+  // 默认隐藏备课笔记回顾
+  document.getElementById('prepNotesBox').classList.remove('show');
+
+  if (stage === 0) setupPrep();
+  else if (stage === 1) setupStructured();
+  else if (stage === 2) setupTrial();
+  else if (stage === 3) setupDefense();
+  else showReport();
+}
+
+/* ---------- 备课室（支持上传图片） ---------- */
+function setupPrep() {
+  state.timeLeft = 1200; // 20分钟
+  startTimer();
+  
+  // 构建备课室内容：课题 + 上传图片区 + 已上传图片预览
+  let imgPreviewHtml = '';
+  if (state.prepImages.length > 0) {
+    imgPreviewHtml = `<div style="margin-top:12px;">
+      <div style="font-size:13px; color:#6b7280; margin-bottom:6px;">📎 已上传题本图片（${state.prepImages.length}张）：</div>
+      <div class="prep-img-grid" id="prepImgGrid">
+        ${state.prepImages.map((img, idx) => `<img src="${img}" onclick="viewPrepImage(${idx})" title="点击查看大图">`).join('')}
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('qBox').innerHTML = `
+    <div style="font-size:14px; color:#6b7280; margin-bottom:10px;">请根据以下课题进行备课，时间20分钟。建议撰写教学简案（教学目标、重难点、教学过程、板书设计）。可上传题本/教材图片辅助备课。</div>
+    <div class="question-box"><span class="q-num">试讲课题：</span>${state.questions.trial}</div>
+    
+    <div style="margin-top:12px;">
+      <div class="upload-zone" onclick="document.getElementById('prepImageInput').click()" style="padding:16px;">
+        <input type="file" id="prepImageInput" accept="image/*" multiple onchange="handlePrepImageUpload(event)">
+        <div>🖼️ 点击上传题本/教材图片（可多张）</div>
+        <div class="hint" style="margin-top:6px;">支持 JPG / PNG，上传后可在下方预览</div>
+      </div>
+      ${imgPreviewHtml}
+    </div>
+    
+    <div style="margin-top:14px; font-size:14px; color:#374151;">
+      备课结束后，将进入考场依次进行：结构化问答 → 试讲 → 答辩。
+    </div>
+  `;
+  
+  // 绑定拖拽事件到备课室上传区
+  const prepZone = document.querySelector('#qBox .upload-zone');
+  if (prepZone) {
+    prepZone.addEventListener('dragover', e => { e.preventDefault(); prepZone.classList.add('dragover'); });
+    prepZone.addEventListener('dragleave', () => prepZone.classList.remove('dragover'));
+    prepZone.addEventListener('drop', e => {
+      e.preventDefault(); prepZone.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length) handlePrepFiles(files);
+    });
+  }
+
+  document.getElementById('answerSection').classList.remove('hidden');
+  document.getElementById('answerInput').value = state.answers.prep || '';
+  document.getElementById('answerInput').placeholder = '在此撰写教案/备课笔记（教学目标、重难点、教学过程、板书设计等）...';
+  document.getElementById('answerInput').style.minHeight = '320px';
+  document.getElementById('btnSubmit').textContent = '➡️ 备课结束，进入考场';
+}
+
+/* 处理备课室图片上传 */
+function handlePrepImageUpload(e) {
+  const files = e.target.files;
+  if (files.length) handlePrepFiles(files);
+}
+
+function handlePrepFiles(files) {
+  Array.from(files).forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      state.prepImages.push(ev.target.result);
+      refreshPrepImagePreview();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* 刷新备课室图片预览 */
+function refreshPrepImagePreview() {
+  const qBox = document.getElementById('qBox');
+  // 重新渲染 setupPrep 中的图片预览部分
+  let imgPreviewHtml = '';
+  if (state.prepImages.length > 0) {
+    imgPreviewHtml = `<div style="margin-top:12px;">
+      <div style="font-size:13px; color:#6b7280; margin-bottom:6px;">📎 已上传题本图片（${state.prepImages.length}张）：</div>
+      <div class="prep-img-grid" id="prepImgGrid">
+        ${state.prepImages.map((img, idx) => `<img src="${img}" onclick="viewPrepImage(${idx})" title="点击查看大图">`).join('')}
+      </div>
+    </div>`;
+  }
+  
+  // 找到已有的图片预览区域并替换，或插入到上传区后面
+  const existingPreview = qBox.querySelector('.prep-img-preview-area');
+  if (existingPreview) {
+    existingPreview.outerHTML = `<div class="prep-img-preview-area">${imgPreviewHtml}</div>`;
+  } else {
+    const uploadZone = qBox.querySelector('.upload-zone');
+    if (uploadZone) {
+      const div = document.createElement('div');
+      div.className = 'prep-img-preview-area';
+      div.innerHTML = imgPreviewHtml;
+      uploadZone.parentNode.insertBefore(div, uploadZone.nextSibling);
+    }
+  }
+}
+
+/* 查看备课图片大图 */
+function viewPrepImage(idx) {
+  const img = state.prepImages[idx];
+  if (!img) return;
+  
+  // 创建模态框查看大图
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:20px;';
+  modal.innerHTML = `
+    <img src="${img}" style="max-width:90%;max-height:80vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+    <div style="margin-top:16px;display:flex;gap:10px;">
+      <button onclick="this.closest('.prep-img-modal').remove()" style="padding:8px 20px;border-radius:8px;border:none;background:#fff;color:#374151;font-weight:600;cursor:pointer;">关闭</button>
+      <button onclick="deletePrepImage(${idx});this.closest('.prep-img-modal').remove()" style="padding:8px 20px;border-radius:8px;border:none;background:var(--danger);color:#fff;font-weight:600;cursor:pointer;">删除此图</button>
+    </div>
+  `;
+  modal.className = 'prep-img-modal';
+  document.body.appendChild(modal);
+  
+  // 点击背景关闭
+  modal.addEventListener('click', e => {
+    if (e.target === modal) modal.remove();
+  });
+}
+
+/* 删除备课图片 */
+function deletePrepImage(idx) {
+  state.prepImages.splice(idx, 1);
+  refreshPrepImagePreview();
+}
+
+/* ---------- 结构化（现场抽题） ---------- */
+function setupStructured() {
+  state.timeLeft = 300; // 5分钟
+  startTimer();
+  
+  // 现场从结构化题库中随机抽取2道题
+  const sIdx = getRandomIndices(state.structuredBank.length, 2);
+  state.questions.structured = sIdx.map(i => state.structuredBank[i]);
+  
+  document.getElementById('qBox').innerHTML = `
+    <div style="font-size:14px; color:#6b7280; margin-bottom:10px;">考生请听题（思考时间建议30秒，作答每题2-3分钟）：</div>
+    <div class="question-box"><span class="q-num">第一题：</span>${state.questions.structured[0]}</div>
+    <div class="question-box"><span class="q-num">第二题：</span>${state.questions.structured[1]}</div>
+  `;
+  document.getElementById('answerSection').classList.remove('hidden');
+  document.getElementById('answerInput').value = state.answers.structured || '';
+  document.getElementById('answerInput').placeholder = '请开始作答（可点击实时语音或录音转写）...';
+  document.getElementById('answerInput').style.minHeight = '160px';
+  document.getElementById('btnSubmit').textContent = '提交作答';
+}
+
+/* ---------- 试讲 ---------- */
+function setupTrial() {
+  state.timeLeft = 600; // 10分钟
+  startTimer();
+
+  // 展示备课笔记供参考
+  const prepNotesBox = document.getElementById('prepNotesBox');
+  const prepNotesContent = document.getElementById('prepNotesContent');
+  if (state.answers.prep) {
+    prepNotesContent.textContent = state.answers.prep;
+    prepNotesBox.classList.add('show');
+  }
+
+  document.getElementById('qBox').innerHTML = `
+    <div style="font-size:14px; color:#6b7280; margin-bottom:10px;">试讲题目（10分钟）：</div>
+    <div class="question-box"><span class="q-num">课题：</span>${state.questions.trial}</div>
+    <div style="margin-top:8px; font-size:14px; color:#374151;">要求：1. 教学目标明确；2. 教学过程完整；3. 体现师生互动；4. 配合适当板书讲解；5. 体现${state.subject}学科核心素养。</div>
+  `;
+  
+  document.getElementById('answerSection').classList.remove('hidden');
+  document.getElementById('answerInput').value = state.answers.trial || '';
+  document.getElementById('answerInput').placeholder = '请输入你的试讲逐字稿或要点...';
+  document.getElementById('answerInput').style.minHeight = '160px';
+  document.getElementById('btnSubmit').textContent = '提交作答';
+}
+
+/* ---------- 答辩 ---------- */
+async function setupDefense() {
+  const trialText = state.answers.trial;
+  const topic = state.questions.trial;
+  const subject = state.subject;
+  document.getElementById('qBox').innerHTML = '<div style="color:#6b7280">正在生成答辩问题...</div>';
+  document.getElementById('answerSection').classList.add('hidden');
+
+  let questions = [
+    `你刚才试讲的是"${topic}"，请说明你的教学重点和难点分别是什么？`,
+    `如果在课堂上学生对你讲的知识点提出质疑，你会如何处理？`
+  ];
+
+  const cfg = getApiConfig();
+  if (cfg.key) {
+    try {
+      const prompt = `你是一位资深${subject}教资面试考官。考生刚才试讲的课题是"${topic}"，试讲内容摘要：${trialText.slice(0,500)}。请基于这个课题和试讲内容，提出2个针对性的答辩问题（1个教学设计意图类，1个${subject}学科知识延伸类）。只输出问题，每题一行，不要编号和解释。`;
+      const aiQs = await callChat([{role:'user', content: prompt}], 200);
+      const lines = aiQs.split('\n').filter(l => l.trim()).slice(0, 2);
+      if (lines.length === 2) questions = lines;
+    } catch (e) {
+      console.error('答辩问题生成失败', e);
+    }
+  }
+
+  state.questions.defense = questions;
+  state.timeLeft = 300; // 5分钟
+  startTimer();
+  
+  document.getElementById('qBox').innerHTML = `
+    <div style="font-size:14px; color:#6b7280; margin-bottom:10px;">考官提问（思考时间建议20秒，每题2-3分钟）：</div>
+    <div class="question-box"><span class="q-num">第一题：</span>${questions[0]}</div>
+    <div class="question-box"><span class="q-num">第二题：</span>${questions[1]}</div>
+  `;
+  
+  document.getElementById('answerSection').classList.remove('hidden');
+  document.getElementById('answerInput').value = state.answers.defense || '';
+  document.getElementById('answerInput').placeholder = '请开始答辩作答...';
+  document.getElementById('answerInput').style.minHeight = '160px';
+  document.getElementById('btnSubmit').textContent = '提交作答';
+}
+
+/* ===================== AI 评分核心逻辑 ===================== */
+async function aiScoreStage(stageIdx, questionText, answerText, topic) {
+  const cfg = getApiConfig();
+  if (!cfg.key) return null;
+
+  const subject = state.subject;
+  let prompt = '';
+  let maxScore = 0;
+
+  if (stageIdx === 1) { // 结构化
+    maxScore = 30;
+    prompt = `你是一位资深${subject}教资面试考官。请对考生的结构化面试回答进行严格、专业的评分。
+
+【题目】
+${questionText}
+
+【考生回答】
+${answerText}
+
+请从以下维度评分（满分 ${maxScore} 分）：
+1. 思维逻辑与条理性（10分）：观点是否清晰、层次分明、论证合理
+2. 教育理念与职业认知（10分）：是否符合教师职业道德、学生观、教育观，是否体现${subject}教师素养
+3. 语言表达与应变能力（10分）：语言是否流畅、用词是否准确、能否灵活应对
+
+请返回 JSON 格式，不要任何解释：
+{
+  "score": 数字,
+  "details": "各维度具体得分及简要说明",
+  "pros": ["优点1", "优点2"],
+  "cons": ["改进建议1", "改进建议2"],
+  "focus": ["下次练习重点1", "下次练习重点2"]
+}`;
+  } else if (stageIdx === 2) { // 试讲
+    maxScore = 50;
+    prompt = `你是一位资深${subject}教资面试考官。请对考生的试讲内容进行严格、专业的评分。
+
+【试讲课题】
+${topic}
+
+【考生试讲内容】
+${answerText}
+
+请从以下维度评分（满分 ${maxScore} 分）：
+1. 教学目标与重难点把握（10分）：目标是否明确、重难点是否突出、是否符合${subject}课标要求
+2. 教学内容准确性与科学性（10分）：知识点讲解是否正确、有无科学性错误、是否体现${subject}学科本质
+3. 教学方法与过程设计（10分）：导入、新授、巩固、小结、作业是否完整，方法是否多样
+4. 师生互动与课堂氛围（10分）：是否体现学生主体、提问设计是否合理
+5. 语言表达与教态（10分）：语言是否规范、简洁、富有感染力，是否体现${subject}学科语言特点
+
+请返回 JSON 格式，不要任何解释：
+{
+  "score": 数字,
+  "details": "各维度具体得分及简要说明",
+  "pros": ["优点1", "优点2"],
+  "cons": ["改进建议1", "改进建议2"],
+  "focus": ["下次练习重点1", "下次练习重点2"]
+}`;
+  } else if (stageIdx === 3) { // 答辩
+    maxScore = 20;
+    prompt = `你是一位资深${subject}教资面试考官。请对考生的答辩回答进行严格、专业的评分。
+
+【答辩问题】
+${questionText}
+
+【考生回答】
+${answerText}
+
+请从以下维度评分（满分 ${maxScore} 分）：
+1. ${subject}专业知识掌握（8分）：对学科知识和教学理论的理解深度
+2. 教学反思能力（6分）：能否反思教学设计的得失
+3. 应变与沟通（6分）：面对追问是否从容、逻辑是否自洽
+
+请返回 JSON 格式，不要任何解释：
+{
+  "score": 数字,
+  "details": "各维度具体得分及简要说明",
+  "pros": ["优点1", "优点2"],
+  "cons": ["改进建议1", "改进建议2"],
+  "focus": ["下次练习重点1", "下次练习重点2"]
+}`;
+  }
+
+  try {
+    const content = await callChat([
+      {role:'system', content:'你是教资面试评分专家，只输出 JSON 格式评分结果，不要任何markdown标记或额外解释。'},
+      {role:'user', content: prompt}
+    ], 1000);
+    const jsonStr = content.replace(/```json?/g, '').replace(/```/g, '').trim();
+    return JSON.parse(jsonStr);
+  } catch (e) {
+    console.error('AI评分失败', e);
+    return null;
+  }
+}
+
+/* ===================== 提交作答 ===================== */
+async function submitStage() {
+  const input = document.getElementById('answerInput').value.trim();
+  if (!input) { alert('请先输入内容'); return; }
+
+  const stageNames = ['prep', 'structured', 'trial', 'defense'];
+  const stageName = stageNames[state.stage];
+  state.answers[stageName] = input;
+
+  stopTimer();
+
+  // 备课室不评分，直接进入结构化
+  if (state.stage === 0) {
+    enterStage(1);
+    return;
+  }
+
+  const btn = document.getElementById('btnSubmit');
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'AI评分中...';
+
+  let questionText = '';
+  if (state.stage === 1) questionText = state.questions.structured.join('\n');
+  else if (state.stage === 2) questionText = state.questions.trial;
+  else questionText = state.questions.defense.join('\n');
+
+  const evalResult = await aiScoreStage(state.stage, questionText, input, state.questions.trial);
+
+  if (evalResult && typeof evalResult.score === 'number') {
+    state.scores[stageName] = Math.max(0, Math.min(evalResult.score, state.stage === 1 ? 30 : state.stage === 2 ? 50 : 20));
+    state.evaluations[stageName] = evalResult;
+  } else {
+    state.scores[stageName] = state.stage === 1 ? 24 : state.stage === 2 ? 40 : 16;
+    state.evaluations[stageName] = {
+      score: state.scores[stageName],
+      details: 'AI 评分调用失败，此为系统保底分数。请检查 API 配置。',
+      pros: ['完成作答'],
+      cons: ['请检查 API 配置后重新练习以获取真实 AI 评分'],
+      focus: ['API 配置检查']
+    };
+  }
+
+  btn.disabled = false;
+  btn.textContent = originalText;
+
+  if (state.stage < 3) {
+    enterStage(state.stage + 1);
+  } else {
+    enterStage(4);
+  }
+}
+
+/* ===================== 评分报告 ===================== */
+function showReport() {
+  document.getElementById('page-interview').classList.add('hidden');
+  document.getElementById('page-report').classList.remove('hidden');
+
+  const s = state.scores.structured || 0;
+  const t = state.scores.trial || 0;
+  const d = state.scores.defense || 0;
+  const total = s + t + d;
+
+  document.getElementById('score1').textContent = s;
+  document.getElementById('score2').textContent = t;
+  document.getElementById('score3').textContent = d;
+  document.getElementById('scoreTotal').textContent = total;
+
+  const pass = total >= 60;
+  const statusEl = document.getElementById('passStatus');
+  statusEl.innerHTML = pass
+    ? '<span style="color:var(--success)">✅ 面试通过（AI 综合评定）</span>'
+    : '<span style="color:var(--danger)">❌ 面试未通过（AI 综合评定）</span>';
+
+  let allPros = [];
+  let allCons = [];
+  let allFocus = [];
+  let detailsHtml = '';
+
+  const names = ['结构化', '试讲', '答辩'];
+  const maxs = [30, 50, 20];
+  const keys = ['structured', 'trial', 'defense'];
+
+  keys.forEach((key, idx) => {
+    const ev = state.evaluations[key];
+    if (ev) {
+      detailsHtml += `<div style="margin-bottom:14px; padding:12px; background:#f9fafb; border-radius:8px; border-left:3px solid var(--secondary);">
+        <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">${names[idx]}：${state.scores[key]}/${maxs[idx]} 分</div>
+        <div style="color:#6b7280; font-size:13px; line-height:1.6;">${ev.details || '暂无详细说明'}</div>
+      </div>`;
+      if (ev.pros) allPros = allPros.concat(ev.pros);
+      if (ev.cons) allCons = allCons.concat(ev.cons);
+      if (ev.focus) allFocus = allFocus.concat(ev.focus);
+    }
+  });
+
+  document.getElementById('detailReport').innerHTML = detailsHtml || '<div style="color:#9ca3af;">暂无详细评分数据</div>';
+
+  const prosList = document.getElementById('prosList');
+  prosList.innerHTML = allPros.length ? allPros.map(p => `<li>${p}</li>`).join('') : '<li>暂无评价</li>';
+
+  const consList = document.getElementById('consList');
+  consList.innerHTML = allCons.length ? allCons.map(c => `<li>${c}</li>`).join('') : '<li>暂无评价</li>';
+
+  const focusTags = document.getElementById('focusTags');
+  const uniqueFocus = [...new Set(allFocus)];
+  focusTags.innerHTML = uniqueFocus.length
+    ? uniqueFocus.map(f => `<span class="tag tag-yellow">${f}</span>`).join('')
+    : '<span class="tag tag-yellow">继续练习</span>';
+}
+
+/* ===================== 计时器 ===================== */
+function startTimer() {
+  stopTimer();
+  const timerEl = document.getElementById('timer');
+  const update = () => {
+    const m = Math.floor(state.timeLeft / 60).toString().padStart(2, '0');
+    const s = (state.timeLeft % 60).toString().padStart(2, '0');
+    timerEl.textContent = `⏱️ ${m}:${s}`;
+
+    if (state.timeLeft <= 30) timerEl.className = 'timer danger';
+    else if (state.timeLeft <= 60) timerEl.className = 'timer warning';
+    else timerEl.className = 'timer';
+
+    if (state.timeLeft <= 0) {
+      stopTimer();
+      timerEl.textContent = '⏱️ 时间到';
+    } else {
+      state.timeLeft--;
+    }
+  };
+  update();
+  state.timer = setInterval(update, 1000);
+}
+
+function stopTimer() {
+  if (state.timer) {
+    clearInterval(state.timer);
+    state.timer = null;
+  }
+}
+
+/* ===================== 润色 ===================== */
+async function polishAnswer() {
+  const text = document.getElementById('answerInput').value.trim();
+  if (!text) { alert('请先输入内容'); return; }
+  const cfg = getApiConfig();
+  if (!cfg.key) { alert('请先配置 API Key'); return; }
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '润色中...';
+
+  try {
+    const prompt = `请对以下${state.subject}教资面试回答进行专业润色，使其更加规范、流畅、有逻辑，保持原意不变。直接返回润色后的文本，不要解释：\n\n${text}`;
+    const polished = await callChat([{role:'user', content: prompt}], 800);
+    state.currentPolish = polished.trim();
+    document.getElementById('polishText').textContent = state.currentPolish;
+    document.getElementById('polishBox').classList.add('show');
+  } catch (e) {
+    alert('润色失败：' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ AI润色';
+  }
+}
+
+function applyPolish() {
+  document.getElementById('answerInput').value = state.currentPolish;
+  closePolish();
+}
+
+function closePolish() {
+  document.getElementById('polishBox').classList.remove('show');
+}
+
+/* ===================== 语音 & 录音 ===================== */
+function toggleVoice() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('浏览器不支持语音识别，请使用 Chrome 或 Edge');
+    return;
+  }
+
+  if (state.voiceListening) {
+    if (state.recognition) state.recognition.stop();
+    state.voiceListening = false;
+    document.getElementById('btnVoice').textContent = '🎤 实时语音';
+  } else {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    state.recognition = new SpeechRecognition();
+    state.recognition.lang = 'zh-CN';
+    state.recognition.continuous = true;
+    state.recognition.interimResults = true;
+
+    state.recognition.onresult = (event) => {
+      let final = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) final += event.results[i][0].transcript;
+      }
+      const input = document.getElementById('answerInput');
+      if (final) input.value += final;
+    };
+
+    state.recognition.onerror = (e) => {
+      console.error('语音识别错误', e);
+    };
+
+    state.recognition.start();
+    state.voiceListening = true;
+    document.getElementById('btnVoice').textContent = '⏹️ 停止语音';
+  }
+}
+
+let recordTimerInterval = null;
+function toggleRecord() {
+  if (state.recording) {
+    if (state.mediaRecorder) state.mediaRecorder.stop();
+    state.recording = false;
+    document.getElementById('btnRecord').textContent = '🔴 录音转写';
+    document.getElementById('recorderBox').classList.remove('active');
+    if (recordTimerInterval) clearInterval(recordTimerInterval);
+    document.getElementById('recTime').textContent = '00:00';
+  } else {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+      state.mediaRecorder = new MediaRecorder(stream);
+      state.audioChunks = [];
+
+      state.mediaRecorder.ondataavailable = e => {
+        if (e.data.size > 0) state.audioChunks.push(e.data);
+      };
+
+      state.mediaRecorder.onstop = async () => {
+        alert('录音已保存。由于浏览器限制，本地录音转写需要配合后端 Whisper API 使用。');
+        stream.getTracks().forEach(t => t.stop());
+      };
+
+      state.mediaRecorder.start();
+      state.recording = true;
+      document.getElementById('btnRecord').textContent = '⏹️ 停止录音';
+      document.getElementById('recorderBox').classList.add('active');
+
+      let sec = 0;
+      const el = document.getElementById('recTime');
+      recordTimerInterval = setInterval(() => {
+        sec++;
+        const m = Math.floor(sec / 60).toString().padStart(2, '0');
+        const s = (sec % 60).toString().padStart(2, '0');
+        el.textContent = `${m}:${s}`;
+      }, 1000);
+    }).catch(err => {
+      alert('无法访问麦克风：' + err.message);
+    });
+  }
+}
+
+/* ===================== 重新开始 ===================== */
+function restart() {
+  stopTimer();
+  if (state.recognition) state.recognition.stop();
+  if (state.mediaRecorder) state.mediaRecorder.stop();
+
+  state = {
+    subject: getSubject(),
+    stage: 0,
+    questions: { structured: [], trial: "", defense: [] },
+    answers: { prep: "", structured: "", trial: "", defense: "" },
+    scores: { structured: 0, trial: 0, defense: 0 },
+    evaluations: { structured: null, trial: null, defense: null },
+    timer: null, timeLeft: 0,
+    voiceListening: false, recognition: null,
+    recording: false, mediaRecorder: null, audioChunks: [],
+    lessonPlanImage: null, currentPolish: "",
+    uploadedFile: null,
+    structuredBank: [],
+    prepImages: []
+  };
+
+  document.getElementById('page-report').classList.add('hidden');
+  document.getElementById('page-interview').classList.add('hidden');
+  document.getElementById('page-config').classList.remove('hidden');
+  document.getElementById('answerInput').value = '';
+  document.getElementById('polishBox').classList.remove('show');
+}
+</script>
+</body>
+</html>
